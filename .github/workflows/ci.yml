@@ -56,9 +56,13 @@ jobs:
           $folder = 'winget/manifests/f/flyteongithub/DiskpartPlus/0.0.0'
           Get-Content "$folder/*.installer.yaml"
           if (Get-Command winget -ErrorAction SilentlyContinue) {
-            winget validate --manifest $folder
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # The runner's winget can be older than the schema, which only gives warnings. Errors still fail.
+            winget --version
+            $result = winget validate --manifest $folder 2>&1 | Out-String
+            $result
+            if ($result -notmatch 'validation succeeded') { exit 1 }
           }
+          exit 0
 
       - name: Render the UI
         shell: pwsh
