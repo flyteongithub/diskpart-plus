@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\DiskpartPlus.Core.Tests\Fixtures\*.gz" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DiskpartPlus.Core\DiskpartPlus.Core.csproj" />
     <ProjectReference Include="..\..\src\DiskpartPlus.Windows\DiskpartPlus.Windows.csproj" />
   </ItemGroup>

@@ -60,6 +60,15 @@ jobs:
             "set id=7c3457ef-0000-11aa-aa11-00306543ecac override"
           ) | Set-Content -Encoding ascii $script
           diskpart /s $script | Out-Null
+
+          # Write a real APFS container (from the test fixtures) into the APFS partition.
+          $disk = Get-Disk | Where-Object Location -eq $vhd
+          $part = Get-Partition -DiskNumber $disk.Number | Where-Object GptType -eq '{7c3457ef-0000-11aa-aa11-00306543ecac}'
+          $gz = [IO.Compression.GZipStream]::new([IO.File]::OpenRead('tests/DiskpartPlus.Core.Tests/Fixtures/apfs.raw.gz'), 'Decompress')
+          $image = [IO.MemoryStream]::new(); $gz.CopyTo($image); $gz.Close()
+          $bytes = $image.ToArray()
+          $raw = [IO.FileStream]::new("\\.\PhysicalDrive$($disk.Number)", 'Open', 'ReadWrite', 'ReadWrite')
+          [void]$raw.Seek($part.Offset, 'Begin'); $raw.Write($bytes, 0, $bytes.Length); $raw.Flush(); $raw.Close()
           Start-Sleep -Seconds 15
 
           $out = Join-Path $env:RUNNER_TEMP 'ui'

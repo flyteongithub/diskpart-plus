@@ -51,6 +51,7 @@ public static class IssueCodes
     public const string AlreadyThatStyle = "already-that-style";
     public const string InvalidStyle = "invalid-style";
     public const string GptOnly = "gpt-only";
+    public const string MbrOnly = "mbr-only";
     public const string NotEnoughSpace = "not-enough-space";
     public const string NoSpaceAfter = "no-space-after";
     public const string TooSmall = "too-small";

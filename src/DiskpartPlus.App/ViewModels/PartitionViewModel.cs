@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using DiskpartPlus.Core.MacVolumes;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
 
@@ -13,16 +14,58 @@ public sealed class PartitionViewModel(PartitionInfo partition)
 
     public string LetterText => Partition.Letter?.WithColon ?? string.Empty;
 
-    public string Label => Partition.Volume?.Label ?? string.Empty;
+    public string Label => Partition.Volume?.Label is { Length: > 0 } label ? label : MacNames;
 
     public string TypeName => Partition.Type.Name;
 
-    /// <summary>Shown when hovering the type, e.g. "Holds the boot loader".</summary>
-    public string? TypeTip => Partition.Type.Notes;
+    /// <summary>Shown when hovering the type: what it's for, plus every volume inside a Mac partition.</summary>
+    public string? TypeTip
+    {
+        get
+        {
+            var lines = new List<string>();
+            if (Partition.Type.Notes is { } note)
+            {
+                lines.Add(note);
+            }
 
-    public string FileSystemText => Partition.Volume is null
-        ? (Partition.Type.Family is PartitionFamily.Apple or PartitionFamily.Linux ? "Can't read on Windows" : string.Empty)
-        : Partition.FileSystem.DisplayName();
+            if (Partition.MacVolumes.Count > 0)
+            {
+                lines.AddRange(Partition.MacVolumes.Select(v => v.Role == MacVolumeRole.None ? v.Name : $"{v.Name} ({v.Role})"));
+            }
+
+            return lines.Count == 0 ? null : string.Join("\n", lines);
+        }
+    }
+
+    public string FileSystemText
+    {
+        get
+        {
+            if (Partition.Volume is not null)
+            {
+                return Partition.FileSystem.DisplayName();
+            }
+
+            if (Partition.Type.Family == PartitionFamily.Apple)
+            {
+                var name = Partition.Type == PartitionTypes.Apfs ? "APFS" : Partition.Type.ShortName ?? Partition.Type.Name;
+                return Partition.MacVolumes.Any(v => v.Encrypted) ? name + ", encrypted" : name;
+            }
+
+            return Partition.Type.Family == PartitionFamily.Linux ? "Can't read on Windows" : string.Empty;
+        }
+    }
+
+    // The names people would recognise, like "Macintosh HD". Housekeeping volumes only if that's all there is.
+    private string MacNames
+    {
+        get
+        {
+            var volumes = Partition.MacVolumes.Where(v => v.IsUserFacing).ToList();
+            return string.Join(", ", (volumes.Count > 0 ? volumes : Partition.MacVolumes).Select(v => v.Name));
+        }
+    }
 
     public string SizeText => Partition.Size.ToString();
 

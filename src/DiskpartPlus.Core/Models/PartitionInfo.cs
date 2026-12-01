@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.MacVolumes;
 using DiskpartPlus.Core.Partitions;
 
 namespace DiskpartPlus.Core.Models;
@@ -34,6 +35,9 @@ public sealed record PartitionInfo
 
     /// <summary>Null when Windows can't read what's on it (APFS, ext4 and so on).</summary>
     public VolumeInfo? Volume { get; init; }
+
+    /// <summary>Volume names read straight off a Mac partition, since Windows can't mount it.</summary>
+    public IReadOnlyList<MacVolume> MacVolumes { get; init; } = [];
 
     public ByteSize End => Offset + Size;
 

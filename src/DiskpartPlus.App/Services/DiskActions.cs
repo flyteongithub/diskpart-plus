@@ -83,6 +83,39 @@ internal static class DiskActions
         ];
     }
 
+    public static IReadOnlyList<DiskOperation>? WindowsLayout(Window owner, StorageSnapshot snapshot, DiskInfo disk)
+    {
+        var form = new FormDialog(owner, "Windows install layout", disk.DisplayName);
+        var style = form.AddChoice("Partition style", new[] { ("GPT (UEFI)", PartitionStyle.Gpt), ("MBR (BIOS)", PartitionStyle.Mbr) });
+        var system = form.AddText("System partition (MB)", "260");
+        var windows = form.AddText("Windows (GB)", string.Empty, "Empty = rest of the disk. A size adds a data partition after it.");
+        var recovery = form.AddText("Recovery (MB)", "1024", "0 = none");
+        var letter = form.AddChoice("Windows drive letter", LetterChoices(snapshot, includeNone: true));
+
+        form.Validate = () =>
+            WholeNumber(system.Text, allowEmpty: false, out _) && WholeNumber(windows.Text, allowEmpty: true, out _) && WholeNumber(recovery.Text, allowEmpty: false, out _)
+                ? null
+                : "Sizes must be whole numbers.";
+
+        if (!form.Ask())
+        {
+            return null;
+        }
+
+        WholeNumber(system.Text, false, out var systemMb);
+        WholeNumber(windows.Text, true, out var windowsGb);
+        WholeNumber(recovery.Text, false, out var recoveryMb);
+
+        return WindowsInstallLayout.Build(disk, new WindowsInstallLayoutOptions
+        {
+            Style = FormDialog.ValueOf<PartitionStyle>(style),
+            SystemSize = ByteSize.FromMegabytes(systemMb ?? 260),
+            WindowsSize = windowsGb is { } gb ? ByteSize.FromGigabytes(gb) : null,
+            RecoverySize = recoveryMb is > 0 ? ByteSize.FromMegabytes(recoveryMb.Value) : null,
+            WindowsLetter = ToAssignment(FormDialog.ValueOf<LetterChoice>(letter)),
+        });
+    }
+
     public static IReadOnlyList<DiskOperation>? ConvertStyle(Window owner, DiskInfo disk)
     {
         var form = new FormDialog(owner, "Convert", disk.DisplayName);
@@ -322,6 +355,24 @@ internal static class DiskActions
 
     private static DriveAssignment? ToAssignment(LetterChoice choice) =>
         choice.None ? null : new DriveAssignment(choice.Letter);
+
+    private static bool WholeNumber(string text, bool allowEmpty, out long? value)
+    {
+        value = null;
+        var trimmed = text.Trim();
+        if (trimmed.Length == 0)
+        {
+            return allowEmpty;
+        }
+
+        if (long.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+        {
+            value = number;
+            return true;
+        }
+
+        return false;
+    }
 
     private static bool OptionalMegabytes(string text, out long? megabytes)
     {

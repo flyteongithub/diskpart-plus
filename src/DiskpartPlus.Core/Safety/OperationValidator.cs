@@ -219,6 +219,23 @@ internal static class OperationValidator
         {
             issues.Add(Blocker(IssueCodes.LetterInUse, $"{letter.WithColon} is taken.", create));
         }
+
+        // Type and flags apply to the disk as it will be by this step.
+        var styleAfter = style == PartitionStyle.Raw ? PartitionStyle.Mbr : style;
+        if (create.SetType is { } type && type.DiskpartId(styleAfter) is null)
+        {
+            issues.Add(Blocker(IssueCodes.TypeDoesNotFitDisk, $"{type.Name} isn't valid on a {Style(styleAfter)} disk.", create));
+        }
+
+        if (create.Attributes is not null && styleAfter != PartitionStyle.Gpt)
+        {
+            issues.Add(Blocker(IssueCodes.GptOnly, "GPT disks only.", create));
+        }
+
+        if (create.Active && styleAfter != PartitionStyle.Mbr)
+        {
+            issues.Add(Blocker(IssueCodes.MbrOnly, "Only MBR partitions can be marked active.", create));
+        }
     }
 
     private static void CheckFormat(FormatPartition format, PlanState state, List<PlanIssue> issues)

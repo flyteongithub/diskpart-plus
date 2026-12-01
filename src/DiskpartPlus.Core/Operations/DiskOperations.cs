@@ -1,4 +1,5 @@
 using DiskpartPlus.Core.Models;
+using DiskpartPlus.Core.Partitions;
 
 namespace DiskpartPlus.Core.Operations;
 
@@ -40,7 +41,10 @@ public sealed record SetDiskUniqueId(int DiskNumber, string Id) : DiskScopedOper
     public override string Describe() => $"Change the ID of disk {DiskNumber} to {Id}";
 }
 
-/// <summary>Creates a partition. It can also format it and give it a letter in the same go.</summary>
+/// <summary>
+/// Creates a partition. It can also format it, give it a letter and set its type and flags in the
+/// same go, while diskpart still has the new partition selected.
+/// </summary>
 public sealed record CreatePartition(
     int DiskNumber,
     NewPartitionKind Kind = NewPartitionKind.Primary,
@@ -48,6 +52,14 @@ public sealed record CreatePartition(
     FormatSpec? Format = null,
     DriveAssignment? Assign = null) : DiskScopedOperation(DiskNumber)
 {
+    /// <summary>Changes the type after creating it, like marking it as a recovery partition.</summary>
+    public PartitionType? SetType { get; init; }
+
+    public GptAttributeFlags? Attributes { get; init; }
+
+    /// <summary>Marks it active, which BIOS machines boot from. MBR only.</summary>
+    public bool Active { get; init; }
+
     public override string Describe()
     {
         var kind = Kind switch
@@ -68,6 +80,16 @@ public sealed record CreatePartition(
         if (Assign is not null)
         {
             text += $", {Assign.Describe()}";
+        }
+
+        if (SetType is not null)
+        {
+            text += $", type {SetType.Name}";
+        }
+
+        if (Active)
+        {
+            text += ", active";
         }
 
         return text;

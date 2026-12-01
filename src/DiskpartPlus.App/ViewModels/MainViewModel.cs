@@ -45,6 +45,7 @@ public sealed class MainViewModel : ObservableObject
         WipeAndReuseCommand = DiskCommand((s, d) => DiskActions.WipeAndReuse(_owner(), s, d));
         CreatePartitionCommand = DiskCommand((s, d) => DiskActions.CreatePartition(_owner(), s, d));
         ConvertCommand = DiskCommand((_, d) => DiskActions.ConvertStyle(_owner(), d));
+        WindowsLayoutCommand = DiskCommand((s, d) => DiskActions.WindowsLayout(_owner(), s, d));
         CleanCommand = DiskCommand((_, d) => [new CleanDisk(d.Number)]);
         CleanAllCommand = DiskCommand((_, d) => [new CleanDisk(d.Number, ZeroEverySector: true)]);
         ToggleOnlineCommand = DiskCommand((_, d) => [new SetDiskOnline(d.Number, d.IsOffline)]);
@@ -155,6 +156,7 @@ public sealed class MainViewModel : ObservableObject
     public ICommand WipeAndReuseCommand { get; }
     public ICommand CreatePartitionCommand { get; }
     public ICommand ConvertCommand { get; }
+    public ICommand WindowsLayoutCommand { get; }
     public ICommand CleanCommand { get; }
     public ICommand CleanAllCommand { get; }
     public ICommand ToggleOnlineCommand { get; }

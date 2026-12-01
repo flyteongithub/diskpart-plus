@@ -78,6 +78,21 @@ public static class DiskpartScriptBuilder
                     lines.Add(AssignCommand(create.Assign.Letter));
                 }
 
+                if (create.SetType is not null)
+                {
+                    lines.Add($"set id={TypeId(create.SetType, operation)} override");
+                }
+
+                if (create.Attributes is { } flags)
+                {
+                    lines.Add(Inv($"gpt attributes=0x{(ulong)flags:X16}"));
+                }
+
+                if (create.Active)
+                {
+                    lines.Add("active");
+                }
+
                 break;
 
             case FormatPartition format:
@@ -122,11 +137,7 @@ public static class DiskpartScriptBuilder
             case SetPartitionType setType:
                 lines.AddRange(SelectPartition(setType));
 
-                // The planner checks the type fits the disk. Here we just need one of the two IDs.
-                var id = setType.Type.GptId?.ToString("D")
-                    ?? setType.Type.MbrId?.ToString("X2", CultureInfo.InvariantCulture)
-                    ?? throw new ArgumentException("The partition type has no ID to set.", nameof(operation));
-                lines.Add($"set id={id} override");
+                lines.Add($"set id={TypeId(setType.Type, operation)} override");
                 break;
 
             case SetGptAttributes attributes:
@@ -174,6 +185,12 @@ public static class DiskpartScriptBuilder
 
         return lines;
     }
+
+    // The planner checks the type fits the disk. Here we just need one of the two IDs.
+    private static string TypeId(Partitions.PartitionType type, DiskOperation operation) =>
+        type.GptId?.ToString("D")
+        ?? type.MbrId?.ToString("X2", CultureInfo.InvariantCulture)
+        ?? throw new ArgumentException("The partition type has no ID to set.", nameof(operation));
 
     private static string SelectDisk(int diskNumber)
     {

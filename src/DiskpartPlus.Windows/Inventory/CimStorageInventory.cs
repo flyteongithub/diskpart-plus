@@ -1,6 +1,7 @@
 using System.Management;
 using System.Runtime.Versioning;
 using DiskpartPlus.Core.Execution;
+using DiskpartPlus.Core.MacVolumes;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
 
@@ -36,7 +37,7 @@ public sealed class CimStorageInventory : IStorageInventory
         var partitionsByDisk = Cim.Query(StorageScope, "SELECT * FROM MSFT_Partition")
             .Select(p => ToPartition(p, volumes, pagefileLetters, bitLockerLetters, appLetter))
             .GroupBy(p => p.DiskNumber)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<PartitionInfo>)g.OrderBy(p => p.Offset).ToList());
+            .ToDictionary(g => g.Key, g => WithMacVolumes(g.Key, g.OrderBy(p => p.Offset).ToList()));
         cancellationToken.ThrowIfCancellationRequested();
 
         var disks = Cim.Query(StorageScope, "SELECT * FROM MSFT_Disk")
@@ -133,6 +134,43 @@ public sealed class CimStorageInventory : IStorageInventory
             Letter = letter,
             Volume = volume,
         };
+    }
+
+    // Windows can't mount Mac partitions, so read their volume names straight off the disk.
+    private static IReadOnlyList<PartitionInfo> WithMacVolumes(int diskNumber, List<PartitionInfo> partitions)
+    {
+        if (!partitions.Any(IsMacPartition))
+        {
+            return partitions;
+        }
+
+        try
+        {
+            using var disk = new RawDiskReader(diskNumber);
+            return partitions.Select(p => IsMacPartition(p) ? p with { MacVolumes = ReadMacVolumes(disk, p) } : p).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return partitions;
+        }
+    }
+
+    private static bool IsMacPartition(PartitionInfo p) =>
+        p.Type == PartitionTypes.Apfs || p.Type == PartitionTypes.HfsPlus || p.Type == PartitionTypes.MbrHfsPlus;
+
+    private static IReadOnlyList<MacVolume> ReadMacVolumes(RawDiskReader disk, PartitionInfo partition)
+    {
+        var start = partition.Offset.Bytes;
+        var end = partition.End.Bytes;
+        byte[] Read(long offset, int count) =>
+            offset < 0 || start + offset >= end ? [] : disk.Read(start + offset, (int)Math.Min(count, end - (start + offset)));
+
+        if (partition.Type == PartitionTypes.Apfs)
+        {
+            return ApfsReader.ReadVolumes(Read);
+        }
+
+        return HfsPlusReader.ReadVolumeName(Read) is { } name ? [new MacVolume(name)] : [];
     }
 
     private static PartitionType TypeOf(ManagementBaseObject p)

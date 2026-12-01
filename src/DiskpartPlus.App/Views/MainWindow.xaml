@@ -196,6 +196,7 @@
                                     <ContextMenu>
                                         <MenuItem Header="Clean all" Command="{Binding CleanAllCommand}" ToolTip="Remove all partitions and zero every sector. Can take hours." ToolTipService.ShowOnDisabled="True" />
                                         <MenuItem Header="Convert GPT / MBR..." Command="{Binding ConvertCommand}" ToolTip="Switch the partition style. Cleans the disk first if needed." ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="Windows install layout..." Command="{Binding WindowsLayoutCommand}" ToolTip="EFI, MSR, Windows and recovery partitions, ready to install or apply a Windows image." ToolTipService.ShowOnDisabled="True" />
                                         <Separator />
                                         <MenuItem Header="{Binding SelectedDisk.OnlineActionText}" Command="{Binding ToggleOnlineCommand}" ToolTip="{Binding SelectedDisk.OnlineActionTip}" ToolTipService.ShowOnDisabled="True" />
                                         <MenuItem Header="{Binding SelectedDisk.ReadOnlyActionText}" Command="{Binding ToggleReadOnlyCommand}" ToolTip="{Binding SelectedDisk.ReadOnlyActionTip}" ToolTipService.ShowOnDisabled="True" />

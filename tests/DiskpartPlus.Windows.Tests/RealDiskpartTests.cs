@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Runtime.Versioning;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
@@ -170,6 +171,112 @@ public class RealDiskpartTests(ITestOutputHelper log)
         {
             await CleanUp(path);
         }
+    }
+
+    [Fact]
+    public async Task Windows_install_layout_works_for_gpt_and_mbr()
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        var path = Path.Combine(Path.GetTempPath(), $"diskpartplus-layout-{Guid.NewGuid():N}.vhdx");
+        try
+        {
+            await Run(new CreateVirtualDisk(path, ByteSize.FromGigabytes(8)));
+            var disk = await VirtualDisk(path);
+
+            // GPT: EFI, Windows, recovery at the end.
+            await Run([.. WindowsInstallLayout.Build(disk, new WindowsInstallLayoutOptions { RecoverySize = ByteSize.FromMegabytes(600) })]);
+            disk = await VirtualDisk(path);
+            log.WriteLine($"MSR present: {disk.Partitions.Any(p => p.Type == PartitionTypes.MicrosoftReserved)}");
+
+            var efi = Assert.Single(disk.Partitions, p => p.Type == PartitionTypes.EfiSystem);
+            Assert.Equal(FileSystemKind.Fat32, efi.FileSystem);
+            var windows = Assert.Single(disk.Partitions, p => p.Volume?.Label == "Windows");
+            Assert.Equal(FileSystemKind.Ntfs, windows.FileSystem);
+            Assert.NotNull(windows.Letter);
+            var recovery = disk.Partitions.MaxBy(p => p.Offset)!;
+            Assert.Equal(PartitionTypes.WindowsRecovery, recovery.Type);
+            Assert.True(recovery.GptAttributes.HasFlag(GptAttributeFlags.NoDriveLetter));
+            Assert.True(recovery.Size >= ByteSize.FromMegabytes(600));
+
+            // MBR: active system partition, Windows, data, recovery at the end.
+            await Run([.. WindowsInstallLayout.Build(disk, new WindowsInstallLayoutOptions
+            {
+                Style = PartitionStyle.Mbr,
+                SystemSize = ByteSize.FromMegabytes(100),
+                WindowsSize = ByteSize.FromGigabytes(4),
+                RecoverySize = ByteSize.FromMegabytes(600),
+            })]);
+            disk = await VirtualDisk(path);
+
+            Assert.Equal(PartitionStyle.Mbr, disk.Style);
+            Assert.Contains(disk.Partitions, p => p.IsActive && p.Volume?.Label == "System");
+            Assert.Contains(disk.Partitions, p => p.Volume?.Label == "Data");
+            Assert.Equal(PartitionTypes.MbrWindowsRecovery, disk.Partitions.MaxBy(p => p.Offset)!.Type);
+        }
+        finally
+        {
+            await CleanUp(path);
+        }
+    }
+
+    [Fact]
+    public async Task Mac_volume_names_are_read_off_the_raw_disk()
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        var path = Path.Combine(Path.GetTempPath(), $"diskpartplus-mac-{Guid.NewGuid():N}.vhdx");
+        try
+        {
+            await Run(new CreateVirtualDisk(path, ByteSize.FromMegabytes(64)));
+            var disk = await VirtualDisk(path);
+
+            await Run(
+                new ConvertPartitionStyle(disk.Number, PartitionStyle.Gpt),
+                new CreatePartition(disk.Number, Size: ByteSize.FromMegabytes(8)) { SetType = PartitionTypes.Apfs },
+                new CreatePartition(disk.Number, Size: ByteSize.FromMegabytes(8)) { SetType = PartitionTypes.HfsPlus });
+            disk = await VirtualDisk(path);
+
+            // Put real Mac volumes into those partitions, the way a Mac would have left them.
+            var apfs = Assert.Single(disk.Partitions, p => p.Type == PartitionTypes.Apfs);
+            var hfs = Assert.Single(disk.Partitions, p => p.Type == PartitionTypes.HfsPlus);
+            WriteRaw(disk.Number, apfs.Offset.Bytes, Fixture("apfs.raw"));
+            WriteRaw(disk.Number, hfs.Offset.Bytes, Fixture("hfsplus.raw"));
+
+            disk = await VirtualDisk(path);
+            Assert.Equal("apfs_test", Assert.Single(disk.FindPartition(apfs.Number)!.MacVolumes).Name);
+            Assert.Equal("hfsplus_test", Assert.Single(disk.FindPartition(hfs.Number)!.MacVolumes).Name);
+        }
+        finally
+        {
+            await CleanUp(path);
+        }
+    }
+
+    private static byte[] Fixture(string name)
+    {
+        using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".gz"));
+        using var gzip = new GZipStream(file, CompressionMode.Decompress);
+        using var memory = new MemoryStream();
+        gzip.CopyTo(memory);
+        return memory.ToArray();
+    }
+
+    // Test-only: the app itself never writes to a raw disk.
+    private static void WriteRaw(int diskNumber, long offset, byte[] data)
+    {
+        var padded = new byte[(data.Length + 4095) / 4096 * 4096];
+        data.CopyTo(padded, 0);
+        using var disk = new FileStream($@"\\.\PhysicalDrive{diskNumber}", FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+        disk.Seek(offset, SeekOrigin.Begin);
+        disk.Write(padded);
+        disk.Flush(flushToDisk: true);
     }
 
     private async Task Run(params DiskOperation[] operations)
