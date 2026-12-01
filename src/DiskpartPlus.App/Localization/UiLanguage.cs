@@ -10,7 +10,7 @@ namespace DiskpartPlus.App.Localization;
 /// Picks the UI language: whatever was chosen in the app, otherwise the Windows display language.
 /// The choice is saved in %LocalAppData%\DiskpartPlus\settings.json.
 /// </summary>
-public static class Language
+public static class UiLanguage
 {
     public const string Flag = "--language";
 

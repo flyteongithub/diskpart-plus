@@ -35,10 +35,10 @@ public partial class MainWindow : Window
         }
 
         var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        foreach (var (code, name) in Language.Available)
+        foreach (var (code, name) in UiLanguage.Available)
         {
-            var item = new MenuItem { Header = name, IsCheckable = true, IsChecked = code == Language.Chosen };
-            item.Click += (_, _) => Language.SwitchTo(code);
+            var item = new MenuItem { Header = name, IsCheckable = true, IsChecked = code == UiLanguage.Chosen };
+            item.Click += (_, _) => UiLanguage.SwitchTo(code);
             menu.Items.Add(item);
         }
 

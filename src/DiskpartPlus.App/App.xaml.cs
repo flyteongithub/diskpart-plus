@@ -10,7 +10,7 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
-        Language.Apply(e.Args);
+        UiLanguage.Apply(e.Args);
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandledException;
 
