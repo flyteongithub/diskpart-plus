@@ -50,6 +50,8 @@ jobs:
           # Same script the release uses, run on this build so it can't rot between releases.
           Copy-Item publish/win-x64/DiskpartPlus.exe DiskpartPlus-0.0.0-win-x64.exe
           Copy-Item publish/win-x64/DiskpartPlus.exe DiskpartPlus-0.0.0-win-arm64.exe
+          # winget warns when two installers have the same hash, so make the stand-in differ.
+          [IO.File]::AppendAllText("$PWD/DiskpartPlus-0.0.0-win-arm64.exe", ' ')
           ./packaging/winget/New-Manifests.ps1 -Version 0.0.0 -Folder . -Out winget
           $folder = 'winget/manifests/f/flyteongithub/DiskpartPlus/0.0.0'
           Get-Content "$folder/*.installer.yaml"
