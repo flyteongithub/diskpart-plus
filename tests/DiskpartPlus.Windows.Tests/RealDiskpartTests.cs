@@ -190,7 +190,6 @@ public class RealDiskpartTests(ITestOutputHelper log)
             // GPT: EFI, Windows, recovery at the end.
             await Run([.. WindowsInstallLayout.Build(disk, new WindowsInstallLayoutOptions { RecoverySize = ByteSize.FromMegabytes(600) })]);
             disk = await VirtualDisk(path);
-            log.WriteLine($"MSR present: {disk.Partitions.Any(p => p.Type == PartitionTypes.MicrosoftReserved)}");
 
             var efi = Assert.Single(disk.Partitions, p => p.Type == PartitionTypes.EfiSystem);
             Assert.Equal(FileSystemKind.Fat32, efi.FileSystem);
@@ -199,7 +198,7 @@ public class RealDiskpartTests(ITestOutputHelper log)
             Assert.NotNull(windows.Letter);
             var recovery = disk.Partitions.MaxBy(p => p.Offset)!;
             Assert.Equal(PartitionTypes.WindowsRecovery, recovery.Type);
-            Assert.True(recovery.GptAttributes.HasFlag(GptAttributeFlags.NoDriveLetter));
+            Assert.Equal(GptAttributeFlags.RequiredPartition | GptAttributeFlags.NoDriveLetter, recovery.GptAttributes);
             Assert.True(recovery.Size >= ByteSize.FromMegabytes(600));
 
             // MBR: active system partition, Windows, data, recovery at the end.
@@ -234,7 +233,7 @@ public class RealDiskpartTests(ITestOutputHelper log)
         var path = Path.Combine(Path.GetTempPath(), $"diskpartplus-mac-{Guid.NewGuid():N}.vhdx");
         try
         {
-            await Run(new CreateVirtualDisk(path, ByteSize.FromMegabytes(64)));
+            await Run(new CreateVirtualDisk(path, ByteSize.FromMegabytes(128)));
             var disk = await VirtualDisk(path);
 
             await Run(

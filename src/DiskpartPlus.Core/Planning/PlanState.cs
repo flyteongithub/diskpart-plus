@@ -14,6 +14,9 @@ internal sealed class PlanState(PlanningContext context)
     // Room diskpart keeps for alignment and partition tables on a freshly cleaned disk.
     private static readonly ByteSize Overhead = ByteSize.FromMegabytes(2);
 
+    // "convert gpt" adds a Microsoft reserved partition by itself.
+    private static readonly ByteSize ReservedByConvert = ByteSize.FromMegabytes(16);
+
     private readonly HashSet<int> _cleanedDisks = [];
     private readonly Dictionary<int, PartitionStyle> _styleChanges = [];
     private readonly HashSet<(int Disk, int Partition)> _deletedPartitions = [];
@@ -42,7 +45,14 @@ internal sealed class PlanState(PlanningContext context)
 
     public ByteSize FreeSpaceOn(DiskInfo disk)
     {
-        var free = WasCleaned(disk.Number) ? disk.Size - Overhead : disk.LargestFreeExtent;
+        // A disk that's empty or uninitialised has all of its space free, whatever Windows says.
+        var startsEmpty = WasCleaned(disk.Number) || disk.Style == PartitionStyle.Raw;
+        var free = startsEmpty ? disk.Size - Overhead : disk.LargestFreeExtent;
+        if (startsEmpty && StyleOf(disk) == PartitionStyle.Gpt && _styleChanges.ContainsKey(disk.Number))
+        {
+            free -= ReservedByConvert;
+        }
+
         if (_usedByNewPartitions.TryGetValue(disk.Number, out var used))
         {
             free -= used;

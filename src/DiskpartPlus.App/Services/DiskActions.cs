@@ -238,7 +238,7 @@ internal static class DiskActions
         var hidden = form.AddCheck("Hidden", current.HasFlag(GptAttributeFlags.Hidden));
         var readOnly = form.AddCheck("Read-only", current.HasFlag(GptAttributeFlags.ReadOnly));
         var shadow = form.AddCheck("Shadow copy", current.HasFlag(GptAttributeFlags.ShadowCopy));
-        var required = form.AddCheck("Required (platform)", false);
+        var required = form.AddCheck("Required (platform)", current.HasFlag(GptAttributeFlags.RequiredPartition));
 
         if (!form.Ask())
         {

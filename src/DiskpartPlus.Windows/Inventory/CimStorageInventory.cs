@@ -37,7 +37,7 @@ public sealed class CimStorageInventory : IStorageInventory
         var partitionsByDisk = Cim.Query(StorageScope, "SELECT * FROM MSFT_Partition")
             .Select(p => ToPartition(p, volumes, pagefileLetters, bitLockerLetters, appLetter))
             .GroupBy(p => p.DiskNumber)
-            .ToDictionary(g => g.Key, g => WithMacVolumes(g.Key, g.OrderBy(p => p.Offset).ToList()));
+            .ToDictionary(g => g.Key, g => WithRawDetails(g.Key, g.OrderBy(p => p.Offset).ToList()));
         cancellationToken.ThrowIfCancellationRequested();
 
         var disks = Cim.Query(StorageScope, "SELECT * FROM MSFT_Disk")
@@ -137,9 +137,11 @@ public sealed class CimStorageInventory : IStorageInventory
     }
 
     // Windows can't mount Mac partitions, so read their volume names straight off the disk.
-    private static IReadOnlyList<PartitionInfo> WithMacVolumes(int diskNumber, List<PartitionInfo> partitions)
+    // Two things only the raw disk has: the full GPT flags and the names of volumes inside Mac partitions.
+    private static IReadOnlyList<PartitionInfo> WithRawDetails(int diskNumber, List<PartitionInfo> partitions)
     {
-        if (!partitions.Any(IsMacPartition))
+        var gpt = partitions.Any(p => p.Type.GptId is not null);
+        if (!gpt && !partitions.Any(IsMacPartition))
         {
             return partitions;
         }
@@ -147,7 +149,12 @@ public sealed class CimStorageInventory : IStorageInventory
         try
         {
             using var disk = new RawDiskReader(diskNumber);
-            return partitions.Select(p => IsMacPartition(p) ? p with { MacVolumes = ReadMacVolumes(disk, p) } : p).ToList();
+            var attributes = gpt ? GptReader.ReadAttributes(disk.Read) : new Dictionary<long, GptAttributeFlags>();
+            return partitions.Select(p => p with
+            {
+                GptAttributes = attributes.TryGetValue(p.Offset.Bytes, out var flags) ? flags : p.GptAttributes,
+                MacVolumes = IsMacPartition(p) ? ReadMacVolumes(disk, p) : p.MacVolumes,
+            }).ToList();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
