@@ -39,6 +39,7 @@ diskpart can do far more than Disk Management, but every job is a string of type
 **See what you've got**
 - Every disk, partition and volume with its size, file system, label and drive letter
 - Real names for Mac (APFS, HFS+), Linux and Windows partition types instead of "Unknown"
+- The volumes inside a Mac drive by name, like "Macintosh HD", and whether they're encrypted
 - Drive type at a glance (NVMe, SSD, HDD, USB, virtual) and which disk Windows is running from
 
 **Partitions and drive letters**
@@ -54,13 +55,16 @@ diskpart can do far more than Disk Management, but every job is a string of type
 - Bring disks online or take them offline
 - Fix duplicate disk IDs, which often happen after cloning a drive
 - Set partition type IDs and GPT attributes
+- Windows install layout: EFI, MSR, Windows and recovery partitions in one go, ready for Windows Setup or `dism /apply-image`
 
 **Virtual disks**
 - Create, attach and detach VHD and VHDX files
 
+In English and German. It follows your Windows language, or pick one from the globe button.
+
 ## What it can't do
 
-Diskpart+ can tell you a partition is APFS or HFS+ and it can wipe it, but it can't open it or copy files off it. Windows has no driver for Mac file systems, so diskpart only ever sees them as raw partitions. If there's anything on the drive you need, back it up on a Mac first.
+Diskpart+ can tell you a partition is APFS or HFS+, show the names of the volumes inside and wipe it, but it can't open it or copy files off it. Windows has no driver for Mac file systems, so diskpart only ever sees them as raw partitions. If there's anything on the drive you need, back it up on a Mac first.
 
 ## Roadmap
 
@@ -68,11 +72,11 @@ Diskpart+ can tell you a partition is APFS or HFS+ and it can wipe it, but it ca
 - [x] Windows layer: reads disks through the storage API and runs diskpart
 - [x] WPF app
 - [x] First preview release
-- [ ] Code signing, so the SmartScreen warning goes away
-- [ ] Windows install layout template (EFI, MSR, Windows and recovery partitions)
-- [ ] Show the volume names inside APFS and HFS+ containers
-- [ ] Translations
-- [ ] winget package
+- [x] Windows install layout template (EFI, MSR, Windows and recovery partitions)
+- [x] Show the volume names inside APFS and HFS+ containers
+- [x] Translations (English and German so far, more welcome)
+- [ ] Code signing, so the SmartScreen warning goes away (pipeline ready, waiting on SignPath Foundation)
+- [ ] winget package (manifests ready, waiting on the first submission)
 
 ## Requirements
 
@@ -110,11 +114,14 @@ tests/
   DiskpartPlus.Windows.Tests/   real diskpart tests on throwaway virtual disks
 docs/
   ARCHITECTURE.md               how the pieces fit together
+  RELEASING.md                  releases, code signing and winget
+packaging/
+  winget/                       builds the winget manifests for a release
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. Have a read of [CONTRIBUTING.md](CONTRIBUTING.md) first, especially the part about testing on virtual disks instead of real ones.
+Issues and pull requests are welcome. Have a read of [CONTRIBUTING.md](CONTRIBUTING.md) first, especially the part about testing on virtual disks instead of real ones. Translations are a great first contribution and only need a text editor.
 
 ## Licence
 

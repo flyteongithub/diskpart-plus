@@ -43,6 +43,13 @@ diskpart's output is translated into whatever language Windows is set to, so any
 
 Diskpart+ only reads diskpart's output to show it to the user. It never uses it to decide what happened.
 
+Two things the storage API can't give are read straight off the disk, read-only, through `\\.\PhysicalDriveN`:
+
+- **GPT attributes.** Windows only reports a few flags, and only for basic data partitions. A recovery partition's "required" and "no drive letter" bits look empty through the API, so `GptReader` reads them from the partition table itself.
+- **Mac volume names.** `ApfsReader` walks the APFS container superblock and object map to find each volume's name, role and whether it's encrypted. `HfsPlusReader` reads the volume name from the HFS+ catalog. Both are tested against real Mac disk images and return nothing rather than throwing on anything they don't understand.
+
+Nothing in the app ever writes to a raw disk. Every change still goes through diskpart.
+
 ## Changing disks
 
 All changes go through diskpart, so the tool stays transparent: what you see in the preview is exactly what runs.
@@ -54,7 +61,7 @@ A few rules the builder sticks to:
 - **Every operation selects its own target.** Even if the step before already selected disk 2, the next step selects it again. It's a few extra lines, but no step can act on whatever happened to be selected last.
 - **No `noerr`, ever.** diskpart stops at the first error, so nothing runs after something goes wrong.
 - **Quoted values are checked.** Labels and file paths can't contain quotes or line breaks, so nothing typed into a text box can inject an extra command.
-- **Every step gets a `rem` comment** so the raw script is readable.
+- **Every step gets a `rem` comment** so the raw script is readable. Comments are in the UI language and are allowed to lose characters the console code page can't hold. Commands aren't.
 
 ## Planning
 
@@ -103,9 +110,19 @@ These came out of the integration tests, which run every operation through real 
 - **`convert gpt` adds an MSR:** on Windows, converting even a small disk to GPT creates a 16 MB Microsoft reserved partition first. Code that looks for "the data partition" shouldn't assume it's partition 1.
 - **Extend can give back a bit more than shrink took:** diskpart may reclaim alignment space, so a partition can end up slightly bigger than before.
 
+## Templates
+
+`WindowsInstallLayout` builds the same partitions Windows Setup makes: EFI, MSR, Windows and recovery on GPT, or an active system partition, Windows and recovery on MBR. The recovery partition goes last with the recovery type and, on GPT, the "required" and "no drive letter" attributes, so a later Windows update can grow it. It's just a list of normal operations, so it goes through the same planner and review screen as everything else.
+
+## Translations
+
+All user-facing text is in `Strings.resx` files, one in Core (plan steps, problems, partition type names) and one in the app. `TextSource` looks text up in the current UI language and falls back to English. XAML uses `{l:Tr Key}`.
+
+The language follows Windows unless it's picked in the app, which saves it to `%LocalAppData%\DiskpartPlus\settings.json` and restarts. Engine tests check that every key used in code exists, nothing is unused and every translation has the same placeholders as the English.
+
 ## Checking the UI
 
-The app has a hidden `--render-to <folder>` switch. It opens the main window and a review window, saves PNGs of them in light and dark mode and quits without running diskpart. CI runs it on every push against a virtual disk laid out like a Mac drive, so a broken layout or a XAML error fails the build.
+The app has a hidden `--render-to <folder>` switch. It opens the main window and a review window, saves PNGs of them in light and dark mode and quits without running diskpart. CI runs it on every push, in English and German, against a virtual disk laid out like a Mac drive with a real APFS container written into it. A broken layout, text that doesn't fit or a XAML error shows up there.
 
 ## Elevation
 

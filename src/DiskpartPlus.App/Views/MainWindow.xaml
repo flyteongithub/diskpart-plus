@@ -234,7 +234,7 @@
                                       MinHeight="96">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="40" />
-                                    <DataGridTextColumn Header="{l:Tr Main.Letter}" Binding="{Binding LetterText}" Width="62" />
+                                    <DataGridTextColumn Header="{l:Tr Main.Letter}" Binding="{Binding LetterText}" Width="SizeToHeader" MinWidth="62" />
                                     <DataGridTextColumn Header="{l:Tr Form.Label}" Binding="{Binding Label}" Width="*" MinWidth="90" />
                                     <DataGridTextColumn Header="{l:Tr Form.Type}" Binding="{Binding TypeName}" Width="1.4*" MinWidth="120">
                                         <DataGridTextColumn.ElementStyle>

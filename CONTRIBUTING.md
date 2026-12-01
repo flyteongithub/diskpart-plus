@@ -41,3 +41,14 @@ It shows up as a normal disk you can partition, format and wipe as much as you l
 ## Reporting bugs
 
 Open an issue with your Windows version, what you did, what you expected and what happened. If diskpart output is involved, paste it in. Strip out anything you'd rather not share, like serial numbers.
+
+## Translations
+
+All text lives in `Strings.resx` files, one for the engine and one for the app:
+
+```
+src/DiskpartPlus.Core/Localization/Strings.resx
+src/DiskpartPlus.App/Localization/Strings.resx
+```
+
+To add a language, copy both to `Strings.xx.resx` (for example `Strings.fr.resx`), translate the values and add the language to `UiLanguage.Available` in `src/DiskpartPlus.App/Localization/UiLanguage.cs`. Keep the `{0}` placeholders. The engine tests fail if a translation has keys that no longer exist or placeholders that don't match the English.

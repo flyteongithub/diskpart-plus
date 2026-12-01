@@ -1,7 +1,8 @@
 name: Release
 
 # Publish a release on GitHub (Releases > Draft a new release, tag like v0.1.0) and this
-# builds the app and attaches the .exe files to it.
+# builds the app and attaches the .exe files to it. Signing and winget are optional and
+# switch on once their settings exist. See docs/RELEASING.md.
 on:
   release:
     types: [published]
@@ -18,6 +19,8 @@ jobs:
       DOTNET_NOLOGO: '1'
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.event.release.tag_name }}
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
 
     steps:
       - uses: actions/checkout@v7
@@ -43,6 +46,36 @@ jobs:
             Copy-Item "publish/$rid/DiskpartPlus.exe" "DiskpartPlus-$version-$rid.exe"
           }
 
+      - name: Keep the unsigned files
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: DiskpartPlus-*.exe
+
+      - name: Sign
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the signed files
+        if: env.SIGNPATH_API_TOKEN != ''
+        shell: pwsh
+        run: |
+          Copy-Item signed/DiskpartPlus-*.exe . -Force
+          foreach ($f in Get-ChildItem DiskpartPlus-*.exe) {
+            $signature = Get-AuthenticodeSignature $f.FullName
+            "$($f.Name): $($signature.Status)"
+            if ($signature.Status -ne 'Valid') { exit 1 }
+          }
+
       - name: Attach to the release
         shell: pwsh
         run: |
@@ -55,3 +88,22 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($body)) {
             gh release edit $env:TAG --notes-file docs/RELEASE_NOTES.md
           }
+
+      - name: winget manifests
+        shell: pwsh
+        run: ./packaging/winget/New-Manifests.ps1 -Version $env:TAG.TrimStart('v') -Folder . -Out winget
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winget-manifests
+          path: winget/manifests
+
+      # Opens a pull request on microsoft/winget-pkgs from the token owner's account.
+      - name: Submit to winget
+        if: env.WINGET_TOKEN != '' && !github.event.release.prerelease
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          $folder = Get-ChildItem winget/manifests -Recurse -Directory | Where-Object { Get-ChildItem $_.FullName -Filter *.yaml } | Select-Object -First 1
+          ./wingetcreate.exe submit --token $env:WINGET_TOKEN $folder.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

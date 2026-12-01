@@ -44,6 +44,20 @@ jobs:
           -p:EnableCompressionInSingleFile=true -p:DebugType=none
           --output publish/win-x64
 
+      - name: winget manifests
+        shell: pwsh
+        run: |
+          # Same script the release uses, run on this build so it can't rot between releases.
+          Copy-Item publish/win-x64/DiskpartPlus.exe DiskpartPlus-0.0.0-win-x64.exe
+          Copy-Item publish/win-x64/DiskpartPlus.exe DiskpartPlus-0.0.0-win-arm64.exe
+          ./packaging/winget/New-Manifests.ps1 -Version 0.0.0 -Folder . -Out winget
+          $folder = 'winget/manifests/f/flyteongithub/DiskpartPlus/0.0.0'
+          Get-Content "$folder/*.installer.yaml"
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest $folder
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
       - name: Render the UI
         shell: pwsh
         run: |
