@@ -1,6 +1,7 @@
 using System.Management;
 using System.Runtime.Versioning;
 using DiskpartPlus.Core.Execution;
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.MacVolumes;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
@@ -66,7 +67,7 @@ public sealed class CimStorageInventory : IStorageInventory
         return new DiskInfo
         {
             Number = number,
-            FriendlyName = Cim.String(d, "FriendlyName") ?? Cim.String(d, "Model") ?? $"Disk {number}",
+            FriendlyName = Cim.String(d, "FriendlyName") ?? Cim.String(d, "Model") ?? Text.Format("Disk.Fallback", number),
             Size = new ByteSize(Cim.Long(d, "Size")),
             UniqueId = Cim.String(d, "UniqueId"),
             SerialNumber = Cim.String(d, "SerialNumber"),

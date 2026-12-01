@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Input;
 using System.Windows;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.App.Mvvm;
 using DiskpartPlus.App.Services;
 using DiskpartPlus.App.Views;
@@ -29,7 +30,7 @@ public sealed class MainViewModel : ObservableObject
     private DiskViewModel? _selectedDisk;
     private PartitionViewModel? _selectedPartition;
     private SegmentViewModel? _selectedSegment;
-    private string _status = "Reading disks...";
+    private string _status = Ui.Get("Status.Reading");
     private bool _isBusy;
     private bool _isLogExpanded;
 
@@ -177,7 +178,7 @@ public sealed class MainViewModel : ObservableObject
     public async Task RefreshAsync()
     {
         IsBusy = true;
-        Status = "Reading disks...";
+        Status = Ui.Get("Status.Reading");
 
         var keepDisk = SelectedDisk?.Number;
         var keepPartition = SelectedPartition?.Number;
@@ -201,11 +202,11 @@ public sealed class MainViewModel : ObservableObject
                 SelectedPartition = SelectedDisk?.Partitions.FirstOrDefault(p => p.Number == number);
             }
 
-            Status = $"{Disks.Count} disk{(Disks.Count == 1 ? string.Empty : "s")}";
+            Status = Disks.Count == 1 ? Ui.Get("Status.OneDisk") : Ui.Format("Status.Disks", Disks.Count);
         }
         catch (Exception ex)
         {
-            Status = "Couldn't read the disks.";
+            Status = Ui.Get("Status.ReadFailed");
             MessageBox.Show(ex.Message, "Diskpart+", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -269,7 +270,7 @@ public sealed class MainViewModel : ObservableObject
     private async Task RunNowAsync(OperationPlan plan)
     {
         IsBusy = true;
-        Status = "Running...";
+        Status = Ui.Get("Common.Running");
         string? problem = null;
 
         try
@@ -288,7 +289,7 @@ public sealed class MainViewModel : ObservableObject
                 }
 
                 var result = await _runner.RunAsync(plan.Script, new UiLog(AppendLog));
-                AppendLog($"Exit code {result.CodeText}");
+                AppendLog(Ui.Format("Common.ExitCode", result.CodeText));
                 if (!result.Succeeded)
                 {
                     problem = result.Explain();
@@ -301,7 +302,7 @@ public sealed class MainViewModel : ObservableObject
         }
 
         await RefreshAsync();
-        Status = problem is null ? "Done." : "Failed.";
+        Status = Ui.Get(problem is null ? "Common.Done" : "Status.Failed");
 
         if (problem is not null)
         {
@@ -327,8 +328,8 @@ public sealed class MainViewModel : ObservableObject
     private void ShowAbout()
     {
         var answer = MessageBox.Show(
-            $"Diskpart+ {VersionText} by flyte\nMIT licence\n\nOpen GitHub?",
-            "About",
+            Ui.Format("About.Text", VersionText),
+            Ui.Get("Main.About"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Information);
 

@@ -44,7 +44,7 @@ public readonly record struct ByteSize(long Bytes) : IComparable<ByteSize>
 
     public static bool operator >=(ByteSize a, ByteSize b) => a.Bytes >= b.Bytes;
 
-    public override string ToString() => ToString(CultureInfo.InvariantCulture);
+    public override string ToString() => ToString(CultureInfo.CurrentCulture);
 
     public string ToString(IFormatProvider provider)
     {

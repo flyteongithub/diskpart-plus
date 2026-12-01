@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.Versioning;
 using System.Text;
 using DiskpartPlus.Core.Execution;
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Scripting;
 
 namespace DiskpartPlus.Windows.Execution;
@@ -43,13 +44,13 @@ public sealed class DiskpartRunner : IDiskpartRunner
             var wait = _lastFinished + Cooldown - DateTimeOffset.Now;
             if (wait > TimeSpan.Zero)
             {
-                output?.Report($"Waiting {Math.Ceiling(wait.TotalSeconds):0} seconds for the last diskpart run to close...");
+                output?.Report(Text.Format("Run.Waiting", Math.Ceiling(wait.TotalSeconds)));
                 await Task.Delay(wait, cancellationToken).ConfigureAwait(false);
             }
 
             Directory.CreateDirectory(folder);
             var scriptPath = Path.Combine(folder, "script.txt");
-            await File.WriteAllTextAsync(scriptPath, script.ToText(), ScriptEncodingFor(script), cancellationToken).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(scriptPath, Encode(script), cancellationToken).ConfigureAwait(false);
 
             return await RunDiskpartAsync(scriptPath, output, cancellationToken).ConfigureAwait(false);
         }
@@ -157,8 +158,26 @@ public sealed class DiskpartRunner : IDiskpartRunner
         }
     }
 
-    private static Encoding ScriptEncodingFor(DiskpartScript script) =>
-        script.Lines.All(l => l.All(char.IsAscii)) ? Encoding.ASCII : StrictOemEncoding();
+    private static byte[] Encode(DiskpartScript script)
+    {
+        if (script.Lines.All(l => l.All(char.IsAscii)))
+        {
+            return Encoding.ASCII.GetBytes(script.ToText());
+        }
+
+        var strict = StrictOemEncoding();
+        var loose = Encoding.GetEncoding(strict.CodePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+        using var bytes = new MemoryStream();
+        foreach (var line in script.Lines)
+        {
+            // Comments are just for people reading the script, and they can be in any UI language.
+            // A character the console code page can't hold turns into "?" there instead of failing the run.
+            var encoding = line.StartsWith("rem ", StringComparison.OrdinalIgnoreCase) ? loose : strict;
+            bytes.Write(encoding.GetBytes(line + "\r\n"));
+        }
+
+        return bytes.ToArray();
+    }
 
     // Throws instead of quietly swapping in question marks, so a bad label never reaches diskpart.
     private static Encoding StrictOemEncoding() =>

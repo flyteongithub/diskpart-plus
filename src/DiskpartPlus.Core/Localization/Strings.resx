@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Disk.DisplayName" xml:space="preserve">
+    <value>Disk {0}: {1} ({2})</value>
+  </data>
+  <data name="Disk.Fallback" xml:space="preserve">
+    <value>Disk {0}</value>
+  </data>
+  <data name="Exit.BadArguments" xml:space="preserve">
+    <value>diskpart didn't accept how it was started.</value>
+  </data>
+  <data name="Exit.Command" xml:space="preserve">
+    <value>One of the commands failed. The output above shows which one.</value>
+  </data>
+  <data name="Exit.Fatal" xml:space="preserve">
+    <value>diskpart hit a serious error and stopped.</value>
+  </data>
+  <data name="Exit.Other" xml:space="preserve">
+    <value>diskpart stopped with error {0}. The output above shows which command failed.</value>
+  </data>
+  <data name="Exit.ScriptFile" xml:space="preserve">
+    <value>diskpart couldn't open the script file.</value>
+  </data>
+  <data name="Exit.Service" xml:space="preserve">
+    <value>A Windows disk service reported a failure. The output above has the details.</value>
+  </data>
+  <data name="Exit.Success" xml:space="preserve">
+    <value>Finished without errors.</value>
+  </data>
+  <data name="FileSystem.None" xml:space="preserve">
+    <value>No file system</value>
+  </data>
+  <data name="FileSystem.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Issue.AlreadyAttached" xml:space="preserve">
+    <value>Already attached as disk {0}.</value>
+  </data>
+  <data name="Issue.AlreadyHasLetter" xml:space="preserve">
+    <value>Already has {0}.</value>
+  </data>
+  <data name="Issue.AlreadyStyle" xml:space="preserve">
+    <value>Disk {0} is already {1}.</value>
+  </data>
+  <data name="Issue.CantFormat" xml:space="preserve">
+    <value>Can't format to that.</value>
+  </data>
+  <data name="Issue.CleanAllOnSsd" xml:space="preserve">
+    <value>On an SSD, clean all doesn't reliably erase everything and adds wear. The maker's secure erase tool does a proper job.</value>
+  </data>
+  <data name="Issue.DiskHasBootFiles" xml:space="preserve">
+    <value>Disk {0} has this PC's boot files.</value>
+  </data>
+  <data name="Issue.DiskHasPagefile" xml:space="preserve">
+    <value>Disk {0} has the page file.</value>
+  </data>
+  <data name="Issue.DiskIdGuid" xml:space="preserve">
+    <value>Disk {0} needs a GUID.</value>
+  </data>
+  <data name="Issue.DiskIdHex" xml:space="preserve">
+    <value>Disk {0} needs 8 hex digits.</value>
+  </data>
+  <data name="Issue.DiskIdNoStyle" xml:space="preserve">
+    <value>Disk {0} needs to be GPT or MBR first.</value>
+  </data>
+  <data name="Issue.DiskIsWindows" xml:space="preserve">
+    <value>Disk {0} is the Windows disk.</value>
+  </data>
+  <data name="Issue.DiskOffline" xml:space="preserve">
+    <value>Disk {0} is offline.</value>
+  </data>
+  <data name="Issue.DiskReadOnly" xml:space="preserve">
+    <value>Disk {0} is read-only.</value>
+  </data>
+  <data name="Issue.DiskRunsApp" xml:space="preserve">
+    <value>Disk {0} is where Diskpart+ is running from.</value>
+  </data>
+  <data name="Issue.DoesntHaveLetter" xml:space="preserve">
+    <value>It doesn't have {0}.</value>
+  </data>
+  <data name="Issue.EfiMsrNeedGpt" xml:space="preserve">
+    <value>EFI and MSR partitions need a GPT disk.</value>
+  </data>
+  <data name="Issue.ExtendFs" xml:space="preserve">
+    <value>Only NTFS and ReFS can be extended.</value>
+  </data>
+  <data name="Issue.Fat32TooBig" xml:space="preserve">
+    <value>Windows won't format FAT32 over 32 GB. Use exFAT.</value>
+  </data>
+  <data name="Issue.FileExists" xml:space="preserve">
+    <value>{0} already exists.</value>
+  </data>
+  <data name="Issue.FileMissing" xml:space="preserve">
+    <value>{0} not found.</value>
+  </data>
+  <data name="Issue.GptOnly" xml:space="preserve">
+    <value>GPT disks only.</value>
+  </data>
+  <data name="Issue.HasPartitions" xml:space="preserve">
+    <value>Disk {0} has partitions. Clean it first.</value>
+  </data>
+  <data name="Issue.LabelBadChar" xml:space="preserve">
+    <value>{0} labels can't contain "{1}".</value>
+  </data>
+  <data name="Issue.LabelCodePage" xml:space="preserve">
+    <value>diskpart can't handle some characters in that label on this PC.</value>
+  </data>
+  <data name="Issue.LabelControlChar" xml:space="preserve">
+    <value>{0} labels can't contain control characters.</value>
+  </data>
+  <data name="Issue.LabelTooLong" xml:space="preserve">
+    <value>{0} labels are {1} characters max.</value>
+  </data>
+  <data name="Issue.LetterTaken" xml:space="preserve">
+    <value>{0} is taken.</value>
+  </data>
+  <data name="Issue.MbrActiveOnly" xml:space="preserve">
+    <value>Only MBR partitions can be marked active.</value>
+  </data>
+  <data name="Issue.Min1Mb" xml:space="preserve">
+    <value>Minimum is 1 MB.</value>
+  </data>
+  <data name="Issue.Min3Mb" xml:space="preserve">
+    <value>Minimum is 3 MB.</value>
+  </data>
+  <data name="Issue.NoFreeSpace" xml:space="preserve">
+    <value>No free space on disk {0}.</value>
+  </data>
+  <data name="Issue.NoSpaceAfter" xml:space="preserve">
+    <value>No free space right after this partition.</value>
+  </data>
+  <data name="Issue.NotAttached" xml:space="preserve">
+    <value>Not attached.</value>
+  </data>
+  <data name="Issue.OneDiskAtATime" xml:space="preserve">
+    <value>Erase one disk at a time.</value>
+  </data>
+  <data name="Issue.OnlyFree" xml:space="preserve">
+    <value>Only {0} free.</value>
+  </data>
+  <data name="Issue.OnlyFreeAfter" xml:space="preserve">
+    <value>Only {0} free after it.</value>
+  </data>
+  <data name="Issue.OnlyFreeOn" xml:space="preserve">
+    <value>Only {0} free on it.</value>
+  </data>
+  <data name="Issue.PartitionHasBootFiles" xml:space="preserve">
+    <value>{0} has this PC's boot files.</value>
+  </data>
+  <data name="Issue.PartitionHasPagefile" xml:space="preserve">
+    <value>{0} has the page file.</value>
+  </data>
+  <data name="Issue.PartitionIsWindows" xml:space="preserve">
+    <value>{0} is the running Windows.</value>
+  </data>
+  <data name="Issue.PartitionName" xml:space="preserve">
+    <value>Partition {0} on disk {1}</value>
+  </data>
+  <data name="Issue.PartitionRunsApp" xml:space="preserve">
+    <value>{0} is where Diskpart+ is running from.</value>
+  </data>
+  <data name="Issue.PathCodePage" xml:space="preserve">
+    <value>diskpart can't handle some characters in that path on this PC.</value>
+  </data>
+  <data name="Issue.PathFormat" xml:space="preserve">
+    <value>Needs a full path ending in .vhd or .vhdx.</value>
+  </data>
+  <data name="Issue.PickStyle" xml:space="preserve">
+    <value>Pick GPT or MBR.</value>
+  </data>
+  <data name="Issue.ShrinkFs" xml:space="preserve">
+    <value>Only NTFS can be shrunk.</value>
+  </data>
+  <data name="Issue.TypeNotValid" xml:space="preserve">
+    <value>{0} isn't valid on a {1} disk.</value>
+  </data>
+  <data name="Issue.VhdMax" xml:space="preserve">
+    <value>VHD max is 2040 GB. Use .vhdx.</value>
+  </data>
+  <data name="Issue.VhdxMax" xml:space="preserve">
+    <value>VHDX max is 64 TB.</value>
+  </data>
+  <data name="Op.AllFreeSpace" xml:space="preserve">
+    <value>all free space</value>
+  </data>
+  <data name="Op.AndActive" xml:space="preserve">
+    <value>, active</value>
+  </data>
+  <data name="Op.AndAttach" xml:space="preserve">
+    <value>, attach</value>
+  </data>
+  <data name="Op.AndType" xml:space="preserve">
+    <value>, type {0}</value>
+  </data>
+  <data name="Op.Attach" xml:space="preserve">
+    <value>Attach {0}</value>
+  </data>
+  <data name="Op.AttachReadOnly" xml:space="preserve">
+    <value>Attach {0} as read-only</value>
+  </data>
+  <data name="Op.ChangeLetter" xml:space="preserve">
+    <value>Change {0} on disk {1} partition {2} to {3}</value>
+  </data>
+  <data name="Op.Clean" xml:space="preserve">
+    <value>Clean disk {0}</value>
+  </data>
+  <data name="Op.CleanAll" xml:space="preserve">
+    <value>Clean all disk {0} (zero every sector)</value>
+  </data>
+  <data name="Op.Convert" xml:space="preserve">
+    <value>Convert disk {0} to {1}</value>
+  </data>
+  <data name="Op.CreateEfi" xml:space="preserve">
+    <value>Create EFI partition on disk {0} ({1})</value>
+  </data>
+  <data name="Op.CreateMsr" xml:space="preserve">
+    <value>Create Microsoft reserved partition on disk {0} ({1})</value>
+  </data>
+  <data name="Op.CreatePrimary" xml:space="preserve">
+    <value>Create primary partition on disk {0} ({1})</value>
+  </data>
+  <data name="Op.CreateVhdExpandable" xml:space="preserve">
+    <value>Create {0} expandable VHD at {1}</value>
+  </data>
+  <data name="Op.CreateVhdFixed" xml:space="preserve">
+    <value>Create {0} fixed VHD at {1}</value>
+  </data>
+  <data name="Op.Delete" xml:space="preserve">
+    <value>Delete disk {0} partition {1}</value>
+  </data>
+  <data name="Op.DeleteOverride" xml:space="preserve">
+    <value>Delete disk {0} partition {1} (override)</value>
+  </data>
+  <data name="Op.Detach" xml:space="preserve">
+    <value>Detach {0}</value>
+  </data>
+  <data name="Op.DiskId" xml:space="preserve">
+    <value>Change the ID of disk {0} to {1}</value>
+  </data>
+  <data name="Op.ExtendAll" xml:space="preserve">
+    <value>Grow disk {0} partition {1} into all the free space after it</value>
+  </data>
+  <data name="Op.ExtendBy" xml:space="preserve">
+    <value>Grow disk {0} partition {1} by {2}</value>
+  </data>
+  <data name="Op.Format" xml:space="preserve">
+    <value>Format disk {0} partition {1} as {2}</value>
+  </data>
+  <data name="Op.GiveLetter" xml:space="preserve">
+    <value>Give disk {0} partition {1} {2}</value>
+  </data>
+  <data name="Op.Letter" xml:space="preserve">
+    <value>letter {0}</value>
+  </data>
+  <data name="Op.NextFreeLetter" xml:space="preserve">
+    <value>next free letter</value>
+  </data>
+  <data name="Op.Offline" xml:space="preserve">
+    <value>Take disk {0} offline</value>
+  </data>
+  <data name="Op.Online" xml:space="preserve">
+    <value>Bring disk {0} online</value>
+  </data>
+  <data name="Op.ReadOnlyOff" xml:space="preserve">
+    <value>Clear the read-only flag on disk {0}</value>
+  </data>
+  <data name="Op.ReadOnlyOn" xml:space="preserve">
+    <value>Make disk {0} read-only</value>
+  </data>
+  <data name="Op.RemoveLetter" xml:space="preserve">
+    <value>Remove {0} from disk {1} partition {2}</value>
+  </data>
+  <data name="Op.SetAttributes" xml:space="preserve">
+    <value>Set GPT attributes on disk {0} partition {1} to {2}</value>
+  </data>
+  <data name="Op.SetType" xml:space="preserve">
+    <value>Change the type of disk {0} partition {1} to {2}</value>
+  </data>
+  <data name="Op.Shrink" xml:space="preserve">
+    <value>Shrink disk {0} partition {1} by {2}</value>
+  </data>
+  <data name="Op.TheNextFreeLetter" xml:space="preserve">
+    <value>the next free letter</value>
+  </data>
+  <data name="Plan.DiskChanged" xml:space="preserve">
+    <value>Disk {0} is now {1} ({2}), not {3}. Refresh.</value>
+  </data>
+  <data name="Plan.DiskGone" xml:space="preserve">
+    <value>Disk {0} ({1}) is gone.</value>
+  </data>
+  <data name="Plan.DiskNotFound" xml:space="preserve">
+    <value>Disk {0} not found. Refresh.</value>
+  </data>
+  <data name="Plan.Empty" xml:space="preserve">
+    <value>Nothing to do.</value>
+  </data>
+  <data name="Plan.NoSuchPartition" xml:space="preserve">
+    <value>Disk {0} has no partition {1}.</value>
+  </data>
+  <data name="Plan.PartitionGone" xml:space="preserve">
+    <value>Partition {0} is already gone by this step.</value>
+  </data>
+  <data name="Run.Waiting" xml:space="preserve">
+    <value>Waiting {0} seconds for the last diskpart run to close...</value>
+  </data>
+  <data name="Style.Raw" xml:space="preserve">
+    <value>uninitialised</value>
+  </data>
+  <data name="Type.Apfs" xml:space="preserve">
+    <value>APFS container</value>
+  </data>
+  <data name="Type.Apfs.Notes" xml:space="preserve">
+    <value>Modern Mac file system</value>
+  </data>
+  <data name="Type.AppleBoot" xml:space="preserve">
+    <value>Apple boot (Recovery HD)</value>
+  </data>
+  <data name="Type.AppleBootMbr" xml:space="preserve">
+    <value>Apple boot</value>
+  </data>
+  <data name="Type.AppleCoreStorage.Notes" xml:space="preserve">
+    <value>Used by Fusion Drives and older FileVault</value>
+  </data>
+  <data name="Type.AppleLabel" xml:space="preserve">
+    <value>Apple label</value>
+  </data>
+  <data name="Type.BasicData" xml:space="preserve">
+    <value>Basic data</value>
+  </data>
+  <data name="Type.BiosBoot" xml:space="preserve">
+    <value>BIOS boot</value>
+  </data>
+  <data name="Type.BiosBoot.Notes" xml:space="preserve">
+    <value>Used by GRUB on BIOS machines</value>
+  </data>
+  <data name="Type.DynamicDisk" xml:space="preserve">
+    <value>Dynamic disk</value>
+  </data>
+  <data name="Type.EfiSystem" xml:space="preserve">
+    <value>EFI system</value>
+  </data>
+  <data name="Type.EfiSystem.Notes" xml:space="preserve">
+    <value>Holds the boot loader</value>
+  </data>
+  <data name="Type.Extended" xml:space="preserve">
+    <value>Extended</value>
+  </data>
+  <data name="Type.ExtendedLba" xml:space="preserve">
+    <value>Extended (LBA)</value>
+  </data>
+  <data name="Type.GptProtective" xml:space="preserve">
+    <value>GPT protective</value>
+  </data>
+  <data name="Type.HfsPlus.Notes" xml:space="preserve">
+    <value>Older Mac file system</value>
+  </data>
+  <data name="Type.LdmData" xml:space="preserve">
+    <value>Dynamic disk data</value>
+  </data>
+  <data name="Type.LdmMetadata" xml:space="preserve">
+    <value>Dynamic disk metadata</value>
+  </data>
+  <data name="Type.LinuxFs" xml:space="preserve">
+    <value>Linux file system</value>
+  </data>
+  <data name="Type.LinuxHome" xml:space="preserve">
+    <value>Linux home</value>
+  </data>
+  <data name="Type.LinuxRoot" xml:space="preserve">
+    <value>Linux root (x86-64)</value>
+  </data>
+  <data name="Type.LinuxSwap" xml:space="preserve">
+    <value>Linux swap</value>
+  </data>
+  <data name="Type.Msr" xml:space="preserve">
+    <value>Microsoft reserved</value>
+  </data>
+  <data name="Type.Msr.Notes" xml:space="preserve">
+    <value>Small hidden partition Windows keeps for itself</value>
+  </data>
+  <data name="Type.StorageSpaces" xml:space="preserve">
+    <value>Storage Spaces</value>
+  </data>
+  <data name="Type.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Type.WindowsRecovery" xml:space="preserve">
+    <value>Windows recovery</value>
+  </data>
+  <data name="Type.WindowsRecovery.Notes" xml:space="preserve">
+    <value>Holds the Windows recovery tools</value>
+  </data>
+  <data name="Type.WindowsRecovery.Short" xml:space="preserve">
+    <value>Recovery</value>
+  </data>
+</root>

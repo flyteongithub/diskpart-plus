@@ -70,6 +70,19 @@ public class RealDiskpartTests(ITestOutputHelper log)
     }
 
     [Fact]
+    public async Task Comments_in_any_language_dont_break_a_script()
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        var result = await _runner.RunAsync(new DiskpartScript(["rem Datenträger 1 bereinigen", "rem ディスク 1 をクリーンアップ", "list disk"]), new LineLog(log.WriteLine));
+
+        Assert.True(result.Succeeded, result.Explain());
+    }
+
+    [Fact]
     public async Task Every_operation_works_on_a_throwaway_virtual_disk()
     {
         if (!Enabled)

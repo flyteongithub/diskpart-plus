@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 
 namespace DiskpartPlus.Core.Partitions;
@@ -17,7 +18,8 @@ public enum PartitionFamily
 /// </summary>
 public sealed record PartitionType
 {
-    public required string Name { get; init; }
+    /// <summary>Set to a text key like "Type.EfiSystem" to get it translated, or a plain name like "FAT32".</summary>
+    public required string Name { get => Text.Get(field); init; }
 
     public required PartitionFamily Family { get; init; }
 
@@ -32,10 +34,10 @@ public sealed record PartitionType
     public bool IsDataPartition { get; init; }
 
     /// <summary>A shorter name for tight spaces, like "MSR". Falls back to Name.</summary>
-    public string? ShortName { get; init; }
+    public string? ShortName { get => field is null ? null : Text.Get(field); init; }
 
     /// <summary>A short note we can show in the UI, like "Holds the boot loader".</summary>
-    public string? Notes { get; init; }
+    public string? Notes { get => field is null ? null : Text.Get(field); init; }
 
     public bool NeedsOverrideToDelete => !IsDataPartition;
 

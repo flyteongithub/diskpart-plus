@@ -1,7 +1,8 @@
+using Microsoft.Win32;
 using System.IO;
 using System.Windows.Controls;
 using System.Windows;
-using Microsoft.Win32;
+using DiskpartPlus.App.Localization;
 
 namespace DiskpartPlus.App.Views;
 
@@ -26,7 +27,7 @@ public sealed class FormDialog : Window
 
         var ok = new Button { Content = continueText, IsDefault = true, MinWidth = 104, Margin = new Thickness(8, 0, 0, 0) };
         ok.Click += (_, _) => TryAccept();
-        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 104 };
+        var cancel = new Button { Content = Ui.Get("Common.Cancel"), IsCancel = true, MinWidth = 104 };
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
         buttons.Children.Add(cancel);
@@ -83,7 +84,7 @@ public sealed class FormDialog : Window
     public TextBox AddPath(string label, string value, bool save, string filter, string defaultExtension)
     {
         var box = new TextBox { Text = value };
-        var browse = new Button { Content = "Browse...", Margin = new Thickness(8, 0, 0, 0), MinWidth = 88 };
+        var browse = new Button { Content = Ui.Get("Form.Browse"), Margin = new Thickness(8, 0, 0, 0), MinWidth = 88 };
         browse.Click += (_, _) =>
         {
             FileDialog dialog = save

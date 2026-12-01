@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
 using DiskpartPlus.Core.Safety;
@@ -65,11 +66,11 @@ public sealed class OperationPlan
             var disk = fresh.FindDisk(target.Number);
             if (disk is null)
             {
-                problems.Add($"Disk {target.Number} ({target.FriendlyName}) is gone.");
+                problems.Add(Text.Format("Plan.DiskGone", target.Number, target.FriendlyName));
             }
             else if (!target.Matches(disk))
             {
-                problems.Add($"Disk {target.Number} is now {disk.FriendlyName} ({disk.Size}), not {target.FriendlyName}. Refresh.");
+                problems.Add(Text.Format("Plan.DiskChanged", target.Number, disk.FriendlyName, disk.Size, target.FriendlyName));
             }
         }
 

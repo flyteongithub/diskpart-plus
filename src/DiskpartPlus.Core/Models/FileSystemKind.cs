@@ -1,3 +1,5 @@
+using DiskpartPlus.Core.Localization;
+
 namespace DiskpartPlus.Core.Models;
 
 public enum FileSystemKind
@@ -55,8 +57,8 @@ public static class FileSystems
         FileSystemKind.ExFat => "exFAT",
         FileSystemKind.Fat32 => "FAT32",
         FileSystemKind.Fat => "FAT",
-        FileSystemKind.None => "No file system",
-        _ => "Unknown",
+        FileSystemKind.None => Text.Get("FileSystem.None"),
+        _ => Text.Get("FileSystem.Unknown"),
     };
 
     public static int MaxLabelLength(this FileSystemKind fileSystem) =>

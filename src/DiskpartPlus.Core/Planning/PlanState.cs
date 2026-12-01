@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
 using DiskpartPlus.Core.Safety;
@@ -74,7 +75,7 @@ internal sealed class PlanState(PlanningContext context)
         if (disk is null)
         {
             issues?.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.DiskNotFound,
-                $"Disk {operation.DiskNumber} not found. Refresh.") { Operation = operation });
+                Text.Format("Plan.DiskNotFound", operation.DiskNumber)) { Operation = operation });
         }
 
         return disk;
@@ -95,7 +96,7 @@ internal sealed class PlanState(PlanningContext context)
         if (WasCleaned(disk.Number) || _deletedPartitions.Contains((disk.Number, operation.PartitionNumber)))
         {
             issues?.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.PartitionGone,
-                $"Partition {operation.PartitionNumber} is already gone by this step.") { Operation = operation });
+                Text.Format("Plan.PartitionGone", operation.PartitionNumber)) { Operation = operation });
             return null;
         }
 
@@ -103,7 +104,7 @@ internal sealed class PlanState(PlanningContext context)
         if (partition is null)
         {
             issues?.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.PartitionNotFound,
-                $"Disk {disk.Number} has no partition {operation.PartitionNumber}.") { Operation = operation });
+                Text.Format("Plan.NoSuchPartition", disk.Number, operation.PartitionNumber)) { Operation = operation });
         }
 
         return partition;

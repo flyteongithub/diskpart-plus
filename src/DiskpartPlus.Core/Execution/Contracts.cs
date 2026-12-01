@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Scripting;
 
@@ -48,12 +49,12 @@ public sealed record DiskpartRunResult(int RawExitCode, IReadOnlyList<string> Ou
     // Windows display language, so matching on English words would break for most people.
     public string Explain() => ExitCode switch
     {
-        DiskpartExitCode.Success => "Finished without errors.",
-        DiskpartExitCode.FatalError => "diskpart hit a serious error and stopped.",
-        DiskpartExitCode.BadArguments => "diskpart didn't accept how it was started.",
-        DiskpartExitCode.ScriptFileError => "diskpart couldn't open the script file.",
-        DiskpartExitCode.ServiceError => "A Windows disk service reported a failure. The output above has the details.",
-        DiskpartExitCode.CommandError => "One of the commands failed. The output above shows which one.",
-        _ => $"diskpart stopped with error {CodeText}. The output above shows which command failed.",
+        DiskpartExitCode.Success => Text.Get("Exit.Success"),
+        DiskpartExitCode.FatalError => Text.Get("Exit.Fatal"),
+        DiskpartExitCode.BadArguments => Text.Get("Exit.BadArguments"),
+        DiskpartExitCode.ScriptFileError => Text.Get("Exit.ScriptFile"),
+        DiskpartExitCode.ServiceError => Text.Get("Exit.Service"),
+        DiskpartExitCode.CommandError => Text.Get("Exit.Command"),
+        _ => Text.Format("Exit.Other", CodeText),
     };
 }

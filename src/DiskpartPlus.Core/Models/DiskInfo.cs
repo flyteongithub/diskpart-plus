@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Partitions;
 
 namespace DiskpartPlus.Core.Models;
@@ -52,7 +53,7 @@ public sealed record DiskInfo
 
     public bool HasApplePartitions => Partitions.Any(p => p.Type.Family == PartitionFamily.Apple);
 
-    public string DisplayName => $"Disk {Number}: {FriendlyName} ({Size})";
+    public string DisplayName => Text.Format("Disk.DisplayName", Number, FriendlyName, Size);
 
     public PartitionInfo? FindPartition(int partitionNumber) =>
         Partitions.FirstOrDefault(p => p.Number == partitionNumber);

@@ -1,7 +1,8 @@
 using System.ComponentModel;
-using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.Core.Execution;
 using DiskpartPlus.Core.Operations;
 using DiskpartPlus.Core.Planning;
@@ -40,10 +41,11 @@ public partial class PlanWindow : Window
 
     private void ShowPlan(string? diskName)
     {
-        var verb = _plan.Risk == RiskLevel.Critical ? "Wipe" : "Erase";
-        var action = _plan.ErasedDisk is { } disk ? $"{verb} disk {disk}" : "Run";
+        var action = _plan.ErasedDisk is { } disk
+            ? Ui.Format(_plan.Risk == RiskLevel.Critical ? "Plan.WipeDisk" : "Plan.EraseDisk", disk)
+            : Ui.Get("Plan.Run");
 
-        HeadingText.Text = _plan.CanRun ? action + "?" : "Can't run this";
+        HeadingText.Text = _plan.CanRun ? action + "?" : Ui.Get("Plan.CantRun");
         SubtitleText.Text = diskName ?? string.Empty;
         SubtitleText.Visibility = string.IsNullOrEmpty(diskName) ? Visibility.Collapsed : Visibility.Visible;
 
@@ -82,7 +84,7 @@ public partial class PlanWindow : Window
 
         try
         {
-            RunStatus.Text = "Running...";
+            RunStatus.Text = Ui.Get("Common.Running");
             var problems = _plan.CheckTargetsStillMatch(await _inventory.GetSnapshotAsync());
             if (problems.Count > 0)
             {
@@ -91,7 +93,7 @@ public partial class PlanWindow : Window
                     Append(problem);
                 }
 
-                Finish(false, "Nothing ran. The disks changed.");
+                Finish(false, Ui.Get("Plan.DisksChanged"));
                 return;
             }
 
@@ -106,12 +108,12 @@ public partial class PlanWindow : Window
             // Let any output lines still queued up land before the final message.
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
 
-            Append($"Exit code {result.CodeText}");
-            Finish(result.Succeeded, result.Succeeded ? "Done." : result.Explain());
+            Append(Ui.Format("Common.ExitCode", result.CodeText));
+            Finish(result.Succeeded, result.Succeeded ? Ui.Get("Common.Done") : result.Explain());
         }
         catch (OperationCanceledException)
         {
-            Finish(false, "Stopped. Partitions are gone, the rest wasn't zeroed.");
+            Finish(false, Ui.Get("Plan.Stopped"));
         }
         catch (Exception ex)
         {
@@ -129,7 +131,7 @@ public partial class PlanWindow : Window
         RunProgress.Value = RunProgress.Maximum;
         StopButton.Visibility = Visibility.Collapsed;
         RunButton.Visibility = Visibility.Collapsed;
-        CancelButton.Content = "Close";
+        CancelButton.Content = Ui.Get("Common.Close");
         CancelButton.IsEnabled = true;
     }
 

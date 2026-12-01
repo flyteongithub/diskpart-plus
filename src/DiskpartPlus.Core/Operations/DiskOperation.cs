@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 
 namespace DiskpartPlus.Core.Operations;
@@ -37,5 +38,5 @@ public sealed record DriveAssignment(DriveLetter? Letter)
 {
     public static DriveAssignment NextFree { get; } = new((DriveLetter?)null);
 
-    public string Describe() => Letter is { } letter ? $"letter {letter.WithColon}" : "next free letter";
+    public string Describe() => Letter is { } letter ? Text.Format("Op.Letter", letter.WithColon) : Text.Get("Op.NextFreeLetter");
 }

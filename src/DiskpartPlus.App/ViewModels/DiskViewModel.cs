@@ -1,5 +1,6 @@
-using System.Windows;
 using System.Windows.Media;
+using System.Windows;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
 
@@ -26,7 +27,7 @@ public sealed class DiskViewModel
 
     public string Title => Disk.FriendlyName;
 
-    public string Subtitle => $"Disk {Disk.Number} · {Disk.Size} · {StyleText}";
+    public string Subtitle => Ui.Format("Disk.Subtitle", Disk.Number, Disk.Size, StyleText);
 
     public string Details => string.Join(" · ", new[] { BusText, MediaText, Disk.IsVirtual ? Disk.Location : null }.Where(s => !string.IsNullOrEmpty(s)));
 
@@ -34,7 +35,7 @@ public sealed class DiskViewModel
     {
         PartitionStyle.Gpt => "GPT",
         PartitionStyle.Mbr => "MBR",
-        _ => "Not set up",
+        _ => Ui.Get("Disk.NotSetUp"),
     };
 
     public string IconText => Disk switch
@@ -57,17 +58,17 @@ public sealed class DiskViewModel
 
     public bool HasNoPartitions => Partitions.Count == 0;
 
-    public string OnlineActionText => Disk.IsOffline ? "Bring online" : "Take offline";
+    public string OnlineActionText => Ui.Get(Disk.IsOffline ? "Disk.BringOnline" : "Disk.TakeOffline");
 
-    public string ReadOnlyActionText => Disk.IsReadOnly ? "Clear read-only" : "Make read-only";
+    public string ReadOnlyActionText => Ui.Get(Disk.IsReadOnly ? "Disk.ClearReadOnly" : "Disk.MakeReadOnly");
 
     public string OnlineActionTip => Disk.IsOffline
-        ? "Make the disk available to Windows again."
-        : "Hide the disk from Windows. The data isn't touched.";
+        ? Ui.Get("Disk.OnlineTip")
+        : Ui.Get("Disk.OfflineTip");
 
     public string ReadOnlyActionTip => Disk.IsReadOnly
-        ? "Clear the read-only flag. Fixes most stuck \"write protected\" drives."
-        : "Block all writes to the disk.";
+        ? Ui.Get("Disk.ClearReadOnlyTip")
+        : Ui.Get("Disk.MakeReadOnlyTip");
 
     public Visibility DetachVisibility => Disk.IsVirtual ? Visibility.Visible : Visibility.Collapsed;
 
@@ -79,17 +80,17 @@ public sealed class DiskViewModel
         BusType.Sas => "SAS",
         BusType.Scsi => "SCSI",
         BusType.Raid => "RAID",
-        BusType.SecureDigital => "SD card",
-        BusType.FileBackedVirtual or BusType.Virtual => "Virtual disk",
-        BusType.StorageSpaces => "Storage Spaces",
+        BusType.SecureDigital => Ui.Get("Bus.SdCard"),
+        BusType.FileBackedVirtual or BusType.Virtual => Ui.Get("Bus.Virtual"),
+        BusType.StorageSpaces => Ui.Get("Bus.StorageSpaces"),
         _ => null,
     };
 
     private string? MediaText => Disk.Media switch
     {
         MediaType.Ssd => "SSD",
-        MediaType.Hdd => "Hard drive",
-        MediaType.Scm => "Storage class memory",
+        MediaType.Hdd => Ui.Get("Media.Hdd"),
+        MediaType.Scm => Ui.Get("Media.Scm"),
         _ => null,
     };
 
@@ -102,17 +103,17 @@ public sealed class DiskViewModel
         }
         else if (disk.IsSystem)
         {
-            badges.Add(new Badge("Boot files", Palette.Danger));
+            badges.Add(new Badge(Ui.Get("Common.BootFiles"), Palette.Danger));
         }
 
         if (disk.HoldsPagefile && !disk.IsBoot)
         {
-            badges.Add(new Badge("Page file", Palette.Danger));
+            badges.Add(new Badge(Ui.Get("Common.PageFile"), Palette.Danger));
         }
 
         if (disk.HostsApplication)
         {
-            badges.Add(new Badge("Diskpart+ runs here", Palette.Danger));
+            badges.Add(new Badge(Ui.Get("Common.RunsHere"), Palette.Danger));
         }
 
         if (disk.HasApplePartitions)
@@ -132,7 +133,7 @@ public sealed class DiskViewModel
 
         if (disk.IsReadOnly)
         {
-            badges.Add(new Badge("Read-only", Palette.Muted));
+            badges.Add(new Badge(Ui.Get("Common.ReadOnly"), Palette.Muted));
         }
 
         return badges;
@@ -144,7 +145,7 @@ public sealed class DiskViewModel
 
         if (disk.Style == PartitionStyle.Raw && partitions.Count == 0)
         {
-            segments.Add(SegmentViewModel.Free(disk.Size, "Not set up yet"));
+            segments.Add(SegmentViewModel.Free(disk.Size, Ui.Get("Segment.NotSetUpYet")));
             return segments;
         }
 

@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.App.ViewModels;
 using DiskpartPlus.Windows.Execution;
 using DiskpartPlus.Windows.Inventory;
@@ -22,6 +24,25 @@ public partial class MainWindow : Window
             menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
             menu.IsOpen = true;
         }
+    }
+
+    // Switching language restarts the app, so it's off while diskpart is running.
+    private void LanguageMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.IsBusy || sender is not FrameworkElement button)
+        {
+            return;
+        }
+
+        var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var (code, name) in Language.Available)
+        {
+            var item = new MenuItem { Header = name, IsCheckable = true, IsChecked = code == Language.Chosen };
+            item.Click += (_, _) => Language.SwitchTo(code);
+            menu.Items.Add(item);
+        }
+
+        menu.IsOpen = true;
     }
 
     public MainWindow()

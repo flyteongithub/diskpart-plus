@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
 using DiskpartPlus.Core.Planning;
@@ -45,7 +46,7 @@ public static class SafetyPolicy
                     && (disk.Media == MediaType.Ssd || disk.Bus == BusType.Nvme))
                 {
                     issues.Add(new PlanIssue(IssueSeverity.Warning, IssueCodes.CleanAllOnSsd,
-                        "On an SSD, clean all doesn't reliably erase everything and adds wear. The maker's secure erase tool does a proper job.") { Operation = clean });
+                        Text.Get("Issue.CleanAllOnSsd")) { Operation = clean });
                 }
 
                 break;
@@ -67,7 +68,7 @@ public static class SafetyPolicy
                 break;
 
             case DetachVirtualDisk detach when state.Snapshot.FindVirtualDisk(detach.FilePath) is { IsCritical: true } vhd:
-                issues.Add(Blocker(IssueCodes.CriticalDisk, $"Disk {vhd.Number} {WhyCritical(vhd)}.", detach));
+                issues.Add(Blocker(IssueCodes.CriticalDisk, WhyCritical(vhd), detach));
                 break;
         }
     }
@@ -84,7 +85,7 @@ public static class SafetyPolicy
 
         if (destroyedDisks > 1)
         {
-            issues.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.MultipleDisks, "Erase one disk at a time."));
+            issues.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.MultipleDisks, Text.Get("Issue.OneDiskAtATime")));
         }
     }
 
@@ -93,7 +94,7 @@ public static class SafetyPolicy
         var disk = state.ResolveDisk(operation, null);
         if (disk is { IsCritical: true })
         {
-            issues.Add(Blocker(IssueCodes.CriticalDisk, $"Disk {disk.Number} {WhyCritical(disk)}.", operation));
+            issues.Add(Blocker(IssueCodes.CriticalDisk, WhyCritical(disk), operation));
             return null;
         }
 
@@ -104,26 +105,33 @@ public static class SafetyPolicy
     {
         if (state.ResolvePartition(operation, null) is { } partition && isCritical(partition))
         {
-            var name = partition.Letter is { } letter ? letter.WithColon : $"Partition {partition.Number} on disk {partition.DiskNumber}";
-            issues.Add(Blocker(IssueCodes.CriticalPartition, $"{name} {WhyCritical(partition)}.", operation));
+            issues.Add(Blocker(IssueCodes.CriticalPartition, WhyCritical(partition), operation));
         }
     }
 
-    private static string WhyCritical(DiskInfo disk) => disk switch
-    {
-        { IsBoot: true } => "is the Windows disk",
-        { IsSystem: true } => "has this PC's boot files",
-        { HoldsPagefile: true } => "has the page file",
-        _ => "is where Diskpart+ is running from",
-    };
+    private static string WhyCritical(DiskInfo disk) => Text.Format(
+        disk switch
+        {
+            { IsBoot: true } => "Issue.DiskIsWindows",
+            { IsSystem: true } => "Issue.DiskHasBootFiles",
+            { HoldsPagefile: true } => "Issue.DiskHasPagefile",
+            _ => "Issue.DiskRunsApp",
+        },
+        disk.Number);
 
-    private static string WhyCritical(PartitionInfo partition) => partition switch
+    private static string WhyCritical(PartitionInfo partition)
     {
-        { IsBoot: true } => "is the running Windows",
-        { IsSystem: true } => "has this PC's boot files",
-        { HoldsPagefile: true } => "has the page file",
-        _ => "is where Diskpart+ is running from",
-    };
+        var name = partition.Letter is { } letter ? letter.WithColon : Text.Format("Issue.PartitionName", partition.Number, partition.DiskNumber);
+        var key = partition switch
+        {
+            { IsBoot: true } => "Issue.PartitionIsWindows",
+            { IsSystem: true } => "Issue.PartitionHasBootFiles",
+            { HoldsPagefile: true } => "Issue.PartitionHasPagefile",
+            _ => "Issue.PartitionRunsApp",
+        };
+
+        return Text.Format(key, name);
+    }
 
     private static PlanIssue Blocker(string code, string message, DiskOperation operation) =>
         new(IssueSeverity.Blocker, code, message) { Operation = operation };

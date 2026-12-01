@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Disk.DisplayName" xml:space="preserve">
+    <value>Datenträger {0}: {1} ({2})</value>
+  </data>
+  <data name="Disk.Fallback" xml:space="preserve">
+    <value>Datenträger {0}</value>
+  </data>
+  <data name="Exit.BadArguments" xml:space="preserve">
+    <value>diskpart hat die Startparameter nicht akzeptiert.</value>
+  </data>
+  <data name="Exit.Command" xml:space="preserve">
+    <value>Einer der Befehle ist fehlgeschlagen. Die Ausgabe oben zeigt welcher.</value>
+  </data>
+  <data name="Exit.Fatal" xml:space="preserve">
+    <value>diskpart ist auf einen schweren Fehler gestoßen und hat abgebrochen.</value>
+  </data>
+  <data name="Exit.Other" xml:space="preserve">
+    <value>diskpart wurde mit Fehler {0} beendet. Die Ausgabe oben zeigt welcher Befehl fehlgeschlagen ist.</value>
+  </data>
+  <data name="Exit.ScriptFile" xml:space="preserve">
+    <value>diskpart konnte die Skriptdatei nicht öffnen.</value>
+  </data>
+  <data name="Exit.Service" xml:space="preserve">
+    <value>Ein Windows-Datenträgerdienst hat einen Fehler gemeldet. Details stehen in der Ausgabe oben.</value>
+  </data>
+  <data name="Exit.Success" xml:space="preserve">
+    <value>Ohne Fehler abgeschlossen.</value>
+  </data>
+  <data name="FileSystem.None" xml:space="preserve">
+    <value>Kein Dateisystem</value>
+  </data>
+  <data name="FileSystem.Unknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="Issue.AlreadyAttached" xml:space="preserve">
+    <value>Bereits als Datenträger {0} angefügt.</value>
+  </data>
+  <data name="Issue.AlreadyHasLetter" xml:space="preserve">
+    <value>Hat bereits {0}.</value>
+  </data>
+  <data name="Issue.AlreadyStyle" xml:space="preserve">
+    <value>Datenträger {0} ist bereits {1}.</value>
+  </data>
+  <data name="Issue.CantFormat" xml:space="preserve">
+    <value>In dieses Dateisystem kann nicht formatiert werden.</value>
+  </data>
+  <data name="Issue.CleanAllOnSsd" xml:space="preserve">
+    <value>Auf einer SSD löscht clean all nicht zuverlässig alles und sorgt für Verschleiß. Das Secure-Erase-Tool des Herstellers macht das richtig.</value>
+  </data>
+  <data name="Issue.DiskHasBootFiles" xml:space="preserve">
+    <value>Datenträger {0} enthält die Startdateien dieses PCs.</value>
+  </data>
+  <data name="Issue.DiskHasPagefile" xml:space="preserve">
+    <value>Datenträger {0} enthält die Auslagerungsdatei.</value>
+  </data>
+  <data name="Issue.DiskIdGuid" xml:space="preserve">
+    <value>Datenträger {0} braucht eine GUID.</value>
+  </data>
+  <data name="Issue.DiskIdHex" xml:space="preserve">
+    <value>Datenträger {0} braucht 8 Hex-Ziffern.</value>
+  </data>
+  <data name="Issue.DiskIdNoStyle" xml:space="preserve">
+    <value>Datenträger {0} muss zuerst GPT oder MBR sein.</value>
+  </data>
+  <data name="Issue.DiskIsWindows" xml:space="preserve">
+    <value>Datenträger {0} ist der Windows-Datenträger.</value>
+  </data>
+  <data name="Issue.DiskOffline" xml:space="preserve">
+    <value>Datenträger {0} ist offline.</value>
+  </data>
+  <data name="Issue.DiskReadOnly" xml:space="preserve">
+    <value>Datenträger {0} ist schreibgeschützt.</value>
+  </data>
+  <data name="Issue.DiskRunsApp" xml:space="preserve">
+    <value>Diskpart+ läuft von Datenträger {0}.</value>
+  </data>
+  <data name="Issue.DoesntHaveLetter" xml:space="preserve">
+    <value>Die Partition hat nicht {0}.</value>
+  </data>
+  <data name="Issue.EfiMsrNeedGpt" xml:space="preserve">
+    <value>EFI- und MSR-Partitionen brauchen einen GPT-Datenträger.</value>
+  </data>
+  <data name="Issue.ExtendFs" xml:space="preserve">
+    <value>Nur NTFS und ReFS können erweitert werden.</value>
+  </data>
+  <data name="Issue.Fat32TooBig" xml:space="preserve">
+    <value>Windows formatiert FAT32 nicht über 32 GB. exFAT verwenden.</value>
+  </data>
+  <data name="Issue.FileExists" xml:space="preserve">
+    <value>{0} gibt es bereits.</value>
+  </data>
+  <data name="Issue.FileMissing" xml:space="preserve">
+    <value>{0} nicht gefunden.</value>
+  </data>
+  <data name="Issue.GptOnly" xml:space="preserve">
+    <value>Nur auf GPT-Datenträgern.</value>
+  </data>
+  <data name="Issue.HasPartitions" xml:space="preserve">
+    <value>Datenträger {0} hat Partitionen. Zuerst bereinigen.</value>
+  </data>
+  <data name="Issue.LabelBadChar" xml:space="preserve">
+    <value>{0}-Bezeichnungen dürfen kein „{1}“ enthalten.</value>
+  </data>
+  <data name="Issue.LabelCodePage" xml:space="preserve">
+    <value>diskpart kann manche Zeichen in dieser Bezeichnung auf diesem PC nicht verarbeiten.</value>
+  </data>
+  <data name="Issue.LabelControlChar" xml:space="preserve">
+    <value>{0}-Bezeichnungen dürfen keine Steuerzeichen enthalten.</value>
+  </data>
+  <data name="Issue.LabelTooLong" xml:space="preserve">
+    <value>{0}-Bezeichnungen haben höchstens {1} Zeichen.</value>
+  </data>
+  <data name="Issue.LetterTaken" xml:space="preserve">
+    <value>{0} ist schon vergeben.</value>
+  </data>
+  <data name="Issue.MbrActiveOnly" xml:space="preserve">
+    <value>Nur MBR-Partitionen können als aktiv markiert werden.</value>
+  </data>
+  <data name="Issue.Min1Mb" xml:space="preserve">
+    <value>Mindestens 1 MB.</value>
+  </data>
+  <data name="Issue.Min3Mb" xml:space="preserve">
+    <value>Mindestens 3 MB.</value>
+  </data>
+  <data name="Issue.NoFreeSpace" xml:space="preserve">
+    <value>Kein freier Speicher auf Datenträger {0}.</value>
+  </data>
+  <data name="Issue.NoSpaceAfter" xml:space="preserve">
+    <value>Direkt hinter dieser Partition ist kein freier Speicher.</value>
+  </data>
+  <data name="Issue.NotAttached" xml:space="preserve">
+    <value>Nicht angefügt.</value>
+  </data>
+  <data name="Issue.OneDiskAtATime" xml:space="preserve">
+    <value>Immer nur einen Datenträger auf einmal löschen.</value>
+  </data>
+  <data name="Issue.OnlyFree" xml:space="preserve">
+    <value>Nur {0} frei.</value>
+  </data>
+  <data name="Issue.OnlyFreeAfter" xml:space="preserve">
+    <value>Dahinter sind nur {0} frei.</value>
+  </data>
+  <data name="Issue.OnlyFreeOn" xml:space="preserve">
+    <value>Darauf sind nur {0} frei.</value>
+  </data>
+  <data name="Issue.PartitionHasBootFiles" xml:space="preserve">
+    <value>{0} enthält die Startdateien dieses PCs.</value>
+  </data>
+  <data name="Issue.PartitionHasPagefile" xml:space="preserve">
+    <value>{0} enthält die Auslagerungsdatei.</value>
+  </data>
+  <data name="Issue.PartitionIsWindows" xml:space="preserve">
+    <value>{0} ist das laufende Windows.</value>
+  </data>
+  <data name="Issue.PartitionName" xml:space="preserve">
+    <value>Partition {0} auf Datenträger {1}</value>
+  </data>
+  <data name="Issue.PartitionRunsApp" xml:space="preserve">
+    <value>Diskpart+ läuft von {0}.</value>
+  </data>
+  <data name="Issue.PathCodePage" xml:space="preserve">
+    <value>diskpart kann manche Zeichen in diesem Pfad auf diesem PC nicht verarbeiten.</value>
+  </data>
+  <data name="Issue.PathFormat" xml:space="preserve">
+    <value>Braucht einen vollständigen Pfad, der auf .vhd oder .vhdx endet.</value>
+  </data>
+  <data name="Issue.PickStyle" xml:space="preserve">
+    <value>GPT oder MBR auswählen.</value>
+  </data>
+  <data name="Issue.ShrinkFs" xml:space="preserve">
+    <value>Nur NTFS kann verkleinert werden.</value>
+  </data>
+  <data name="Issue.TypeNotValid" xml:space="preserve">
+    <value>{0} ist auf einem {1}-Datenträger nicht gültig.</value>
+  </data>
+  <data name="Issue.VhdMax" xml:space="preserve">
+    <value>VHD darf höchstens 2040 GB groß sein. .vhdx verwenden.</value>
+  </data>
+  <data name="Issue.VhdxMax" xml:space="preserve">
+    <value>VHDX darf höchstens 64 TB groß sein.</value>
+  </data>
+  <data name="Op.AllFreeSpace" xml:space="preserve">
+    <value>gesamter freier Speicher</value>
+  </data>
+  <data name="Op.AndActive" xml:space="preserve">
+    <value>, aktiv</value>
+  </data>
+  <data name="Op.AndAttach" xml:space="preserve">
+    <value>, anfügen</value>
+  </data>
+  <data name="Op.AndType" xml:space="preserve">
+    <value>, Typ {0}</value>
+  </data>
+  <data name="Op.Attach" xml:space="preserve">
+    <value>{0} anfügen</value>
+  </data>
+  <data name="Op.AttachReadOnly" xml:space="preserve">
+    <value>{0} schreibgeschützt anfügen</value>
+  </data>
+  <data name="Op.ChangeLetter" xml:space="preserve">
+    <value>{0} von Partition {2} auf Datenträger {1} in {3} ändern</value>
+  </data>
+  <data name="Op.Clean" xml:space="preserve">
+    <value>Datenträger {0} bereinigen</value>
+  </data>
+  <data name="Op.CleanAll" xml:space="preserve">
+    <value>Datenträger {0} vollständig bereinigen (jeden Sektor nullen)</value>
+  </data>
+  <data name="Op.Convert" xml:space="preserve">
+    <value>Datenträger {0} in {1} konvertieren</value>
+  </data>
+  <data name="Op.CreateEfi" xml:space="preserve">
+    <value>EFI-Partition auf Datenträger {0} erstellen ({1})</value>
+  </data>
+  <data name="Op.CreateMsr" xml:space="preserve">
+    <value>Microsoft-reservierte Partition auf Datenträger {0} erstellen ({1})</value>
+  </data>
+  <data name="Op.CreatePrimary" xml:space="preserve">
+    <value>Primäre Partition auf Datenträger {0} erstellen ({1})</value>
+  </data>
+  <data name="Op.CreateVhdExpandable" xml:space="preserve">
+    <value>Erweiterbare VHD mit {0} unter {1} erstellen</value>
+  </data>
+  <data name="Op.CreateVhdFixed" xml:space="preserve">
+    <value>VHD mit fester Größe ({0}) unter {1} erstellen</value>
+  </data>
+  <data name="Op.Delete" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} löschen</value>
+  </data>
+  <data name="Op.DeleteOverride" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} löschen (override)</value>
+  </data>
+  <data name="Op.Detach" xml:space="preserve">
+    <value>{0} trennen</value>
+  </data>
+  <data name="Op.DiskId" xml:space="preserve">
+    <value>ID von Datenträger {0} in {1} ändern</value>
+  </data>
+  <data name="Op.ExtendAll" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} um den gesamten freien Speicher dahinter erweitern</value>
+  </data>
+  <data name="Op.ExtendBy" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} um {2} erweitern</value>
+  </data>
+  <data name="Op.Format" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} als {2} formatieren</value>
+  </data>
+  <data name="Op.GiveLetter" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} {2} zuweisen</value>
+  </data>
+  <data name="Op.Letter" xml:space="preserve">
+    <value>Buchstabe {0}</value>
+  </data>
+  <data name="Op.NextFreeLetter" xml:space="preserve">
+    <value>nächster freier Buchstabe</value>
+  </data>
+  <data name="Op.Offline" xml:space="preserve">
+    <value>Datenträger {0} offline schalten</value>
+  </data>
+  <data name="Op.Online" xml:space="preserve">
+    <value>Datenträger {0} online schalten</value>
+  </data>
+  <data name="Op.ReadOnlyOff" xml:space="preserve">
+    <value>Schreibschutz von Datenträger {0} aufheben</value>
+  </data>
+  <data name="Op.ReadOnlyOn" xml:space="preserve">
+    <value>Datenträger {0} schreibschützen</value>
+  </data>
+  <data name="Op.RemoveLetter" xml:space="preserve">
+    <value>{0} von Partition {2} auf Datenträger {1} entfernen</value>
+  </data>
+  <data name="Op.SetAttributes" xml:space="preserve">
+    <value>GPT-Attribute von Partition {1} auf Datenträger {0} auf {2} setzen</value>
+  </data>
+  <data name="Op.SetType" xml:space="preserve">
+    <value>Typ von Partition {1} auf Datenträger {0} in {2} ändern</value>
+  </data>
+  <data name="Op.Shrink" xml:space="preserve">
+    <value>Partition {1} auf Datenträger {0} um {2} verkleinern</value>
+  </data>
+  <data name="Op.TheNextFreeLetter" xml:space="preserve">
+    <value>den nächsten freien Buchstaben</value>
+  </data>
+  <data name="Plan.DiskChanged" xml:space="preserve">
+    <value>Datenträger {0} ist jetzt {1} ({2}), nicht {3}. Bitte aktualisieren.</value>
+  </data>
+  <data name="Plan.DiskGone" xml:space="preserve">
+    <value>Datenträger {0} ({1}) ist nicht mehr da.</value>
+  </data>
+  <data name="Plan.DiskNotFound" xml:space="preserve">
+    <value>Datenträger {0} nicht gefunden. Bitte aktualisieren.</value>
+  </data>
+  <data name="Plan.Empty" xml:space="preserve">
+    <value>Nichts zu tun.</value>
+  </data>
+  <data name="Plan.NoSuchPartition" xml:space="preserve">
+    <value>Datenträger {0} hat keine Partition {1}.</value>
+  </data>
+  <data name="Plan.PartitionGone" xml:space="preserve">
+    <value>Partition {0} gibt es bei diesem Schritt schon nicht mehr.</value>
+  </data>
+  <data name="Run.Waiting" xml:space="preserve">
+    <value>Warte {0} Sekunden, bis der letzte diskpart-Lauf beendet ist...</value>
+  </data>
+  <data name="Style.Raw" xml:space="preserve">
+    <value>nicht initialisiert</value>
+  </data>
+  <data name="Type.Apfs" xml:space="preserve">
+    <value>APFS-Container</value>
+  </data>
+  <data name="Type.Apfs.Notes" xml:space="preserve">
+    <value>Modernes Mac-Dateisystem</value>
+  </data>
+  <data name="Type.AppleBoot" xml:space="preserve">
+    <value>Apple-Boot (Recovery HD)</value>
+  </data>
+  <data name="Type.AppleBootMbr" xml:space="preserve">
+    <value>Apple-Boot</value>
+  </data>
+  <data name="Type.AppleCoreStorage.Notes" xml:space="preserve">
+    <value>Von Fusion Drives und älterem FileVault genutzt</value>
+  </data>
+  <data name="Type.AppleLabel" xml:space="preserve">
+    <value>Apple-Label</value>
+  </data>
+  <data name="Type.BasicData" xml:space="preserve">
+    <value>Basisdaten</value>
+  </data>
+  <data name="Type.BiosBoot" xml:space="preserve">
+    <value>BIOS-Boot</value>
+  </data>
+  <data name="Type.BiosBoot.Notes" xml:space="preserve">
+    <value>Von GRUB auf BIOS-Rechnern genutzt</value>
+  </data>
+  <data name="Type.DynamicDisk" xml:space="preserve">
+    <value>Dynamischer Datenträger</value>
+  </data>
+  <data name="Type.EfiSystem" xml:space="preserve">
+    <value>EFI-System</value>
+  </data>
+  <data name="Type.EfiSystem.Notes" xml:space="preserve">
+    <value>Enthält den Bootloader</value>
+  </data>
+  <data name="Type.Extended" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="Type.ExtendedLba" xml:space="preserve">
+    <value>Erweitert (LBA)</value>
+  </data>
+  <data name="Type.GptProtective" xml:space="preserve">
+    <value>GPT-Schutz</value>
+  </data>
+  <data name="Type.HfsPlus.Notes" xml:space="preserve">
+    <value>Älteres Mac-Dateisystem</value>
+  </data>
+  <data name="Type.LdmData" xml:space="preserve">
+    <value>Daten dynamischer Datenträger</value>
+  </data>
+  <data name="Type.LdmMetadata" xml:space="preserve">
+    <value>Metadaten dynamischer Datenträger</value>
+  </data>
+  <data name="Type.LinuxFs" xml:space="preserve">
+    <value>Linux-Dateisystem</value>
+  </data>
+  <data name="Type.LinuxHome" xml:space="preserve">
+    <value>Linux-Home</value>
+  </data>
+  <data name="Type.LinuxRoot" xml:space="preserve">
+    <value>Linux-Root (x86-64)</value>
+  </data>
+  <data name="Type.LinuxSwap" xml:space="preserve">
+    <value>Linux-Swap</value>
+  </data>
+  <data name="Type.Msr" xml:space="preserve">
+    <value>Microsoft-reserviert</value>
+  </data>
+  <data name="Type.Msr.Notes" xml:space="preserve">
+    <value>Kleine versteckte Partition, die Windows für sich reserviert</value>
+  </data>
+  <data name="Type.StorageSpaces" xml:space="preserve">
+    <value>Speicherplätze</value>
+  </data>
+  <data name="Type.Unknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="Type.WindowsRecovery" xml:space="preserve">
+    <value>Windows-Wiederherstellung</value>
+  </data>
+  <data name="Type.WindowsRecovery.Notes" xml:space="preserve">
+    <value>Enthält die Windows-Wiederherstellungstools</value>
+  </data>
+  <data name="Type.WindowsRecovery.Short" xml:space="preserve">
+    <value>Wiederherstellung</value>
+  </data>
+</root>

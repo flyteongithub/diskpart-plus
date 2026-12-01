@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:DiskpartPlus.App.Controls"
         xmlns:vm="clr-namespace:DiskpartPlus.App.ViewModels"
+        xmlns:l="clr-namespace:DiskpartPlus.App.Localization"
         Title="Diskpart+"
         Width="1240" Height="820" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen"
@@ -26,18 +27,21 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Click="OpenMenu_Click" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Virtual disk" />
+                        <TextBlock Text="{l:Tr Main.VirtualDisk}" />
                         <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="8,2,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="Create..." Command="{Binding CreateVhdCommand}" ToolTip="New .vhdx or .vhd file." ToolTipService.ShowOnDisabled="True" />
-                            <MenuItem Header="Attach..." Command="{Binding AttachVhdCommand}" ToolTip="Mount a .vhdx or .vhd file." ToolTipService.ShowOnDisabled="True" />
+                            <MenuItem Header="{l:Tr Main.CreateVhd}" Command="{Binding CreateVhdCommand}" ToolTip="{l:Tr Main.CreateVhdTip}" ToolTipService.ShowOnDisabled="True" />
+                            <MenuItem Header="{l:Tr Main.AttachVhd}" Command="{Binding AttachVhdCommand}" ToolTip="{l:Tr Main.AttachVhdTip}" ToolTipService.ShowOnDisabled="True" />
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
-                <Button Content="Refresh" Command="{Binding RefreshCommand}" ToolTip="Re-read all disks." Margin="0,0,8,0" />
-                <Button Content="About" Command="{Binding AboutCommand}" />
+                <Button Click="LanguageMenu_Click" ToolTip="{l:Tr Main.Language}" Margin="0,0,8,0">
+                    <TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" />
+                </Button>
+                <Button Content="{l:Tr Main.Refresh}" Command="{Binding RefreshCommand}" ToolTip="{l:Tr Main.RefreshTip}" Margin="0,0,8,0" />
+                <Button Content="{l:Tr Main.About}" Command="{Binding AboutCommand}" />
             </StackPanel>
         </DockPanel>
 
@@ -51,7 +55,7 @@
             <!-- Disk list -->
             <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Disks" Style="{StaticResource SectionText}" Margin="8,4,0,8" />
+                    <TextBlock DockPanel.Dock="Top" Text="{l:Tr Main.Disks}" Style="{StaticResource SectionText}" Margin="8,4,0,8" />
                     <ListBox ItemsSource="{Binding Disks}"
                              SelectedItem="{Binding SelectedDisk}"
                              HorizontalContentAlignment="Stretch"
@@ -95,7 +99,7 @@
 
             <!-- Nothing selected -->
             <TextBlock Grid.Column="2"
-                       Text="Pick a disk."
+                       Text="{l:Tr Main.PickDisk}"
                        Style="{StaticResource CaptionText}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
@@ -184,24 +188,24 @@
                         </ListBox>
 
                         <WrapPanel Margin="0,12,0,-8">
-                            <Button Content="Wipe and reuse..." Command="{Binding WipeAndReuseCommand}" ToolTip="Clean, convert and make one formatted partition that fills the disk." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
-                            <Button Content="Create partition..." Command="{Binding CreatePartitionCommand}" ToolTip="New partition in the free space." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
-                            <Button Content="Clean" Command="{Binding CleanCommand}" ToolTip="Remove all partitions." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.Wipe}" Command="{Binding WipeAndReuseCommand}" ToolTip="{l:Tr Main.WipeTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.CreatePartition}" Command="{Binding CreatePartitionCommand}" ToolTip="{l:Tr Main.CreatePartitionTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.Clean}" Command="{Binding CleanCommand}" ToolTip="{l:Tr Main.CleanTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
                             <Button Click="OpenMenu_Click" Margin="0,0,8,8">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="More" />
+                                    <TextBlock Text="{l:Tr Main.More}" />
                                     <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="8,2,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <Button.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="Clean all" Command="{Binding CleanAllCommand}" ToolTip="Remove all partitions and zero every sector. Can take hours." ToolTipService.ShowOnDisabled="True" />
-                                        <MenuItem Header="Convert GPT / MBR..." Command="{Binding ConvertCommand}" ToolTip="Switch the partition style. Cleans the disk first if needed." ToolTipService.ShowOnDisabled="True" />
-                                        <MenuItem Header="Windows install layout..." Command="{Binding WindowsLayoutCommand}" ToolTip="EFI, MSR, Windows and recovery partitions, ready to install or apply a Windows image." ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.CleanAll}" Command="{Binding CleanAllCommand}" ToolTip="{l:Tr Main.CleanAllTip}" ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.Convert}" Command="{Binding ConvertCommand}" ToolTip="{l:Tr Main.ConvertTip}" ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.Layout}" Command="{Binding WindowsLayoutCommand}" ToolTip="{l:Tr Main.LayoutTip}" ToolTipService.ShowOnDisabled="True" />
                                         <Separator />
                                         <MenuItem Header="{Binding SelectedDisk.OnlineActionText}" Command="{Binding ToggleOnlineCommand}" ToolTip="{Binding SelectedDisk.OnlineActionTip}" ToolTipService.ShowOnDisabled="True" />
                                         <MenuItem Header="{Binding SelectedDisk.ReadOnlyActionText}" Command="{Binding ToggleReadOnlyCommand}" ToolTip="{Binding SelectedDisk.ReadOnlyActionTip}" ToolTipService.ShowOnDisabled="True" />
-                                        <MenuItem Header="Change disk ID..." Command="{Binding ChangeDiskIdCommand}" ToolTip="New GPT GUID or MBR signature. Fixes ID clashes after cloning." ToolTipService.ShowOnDisabled="True" />
-                                        <MenuItem Header="Detach" Command="{Binding DetachCommand}" ToolTip="Unmount this virtual disk." ToolTipService.ShowOnDisabled="True" Visibility="{Binding SelectedDisk.DetachVisibility}" />
+                                        <MenuItem Header="{l:Tr Main.DiskId}" Command="{Binding ChangeDiskIdCommand}" ToolTip="{l:Tr Main.DiskIdTip}" ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.Detach}" Command="{Binding DetachCommand}" ToolTip="{l:Tr Main.DetachTip}" ToolTipService.ShowOnDisabled="True" Visibility="{Binding SelectedDisk.DetachVisibility}" />
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
@@ -212,7 +216,7 @@
                 <!-- Partitions -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Partitions" Style="{StaticResource SectionText}" Margin="0,0,0,8" />
+                        <TextBlock Text="{l:Tr Main.Partitions}" Style="{StaticResource SectionText}" Margin="0,0,0,8" />
                         <Grid>
                             <DataGrid x:Name="PartitionGrid"
                                       ItemsSource="{Binding SelectedDisk.Partitions}"
@@ -230,22 +234,22 @@
                                       MinHeight="96">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="40" />
-                                    <DataGridTextColumn Header="Letter" Binding="{Binding LetterText}" Width="62" />
-                                    <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="*" MinWidth="90" />
-                                    <DataGridTextColumn Header="Type" Binding="{Binding TypeName}" Width="1.4*" MinWidth="120">
+                                    <DataGridTextColumn Header="{l:Tr Main.Letter}" Binding="{Binding LetterText}" Width="62" />
+                                    <DataGridTextColumn Header="{l:Tr Form.Label}" Binding="{Binding Label}" Width="*" MinWidth="90" />
+                                    <DataGridTextColumn Header="{l:Tr Form.Type}" Binding="{Binding TypeName}" Width="1.4*" MinWidth="120">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
                                                 <Setter Property="ToolTip" Value="{Binding TypeTip}" />
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="File system" Binding="{Binding FileSystemText}" Width="*" MinWidth="104" />
-                                    <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" Width="84" />
-                                    <DataGridTextColumn Header="Free" Binding="{Binding FreeText}" Width="84" />
-                                    <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*" MinWidth="100" />
+                                    <DataGridTextColumn Header="{l:Tr Form.FileSystem}" Binding="{Binding FileSystemText}" Width="*" MinWidth="104" />
+                                    <DataGridTextColumn Header="{l:Tr Main.Size}" Binding="{Binding SizeText}" Width="84" />
+                                    <DataGridTextColumn Header="{l:Tr Main.Free}" Binding="{Binding FreeText}" Width="84" />
+                                    <DataGridTextColumn Header="{l:Tr Main.Notes}" Binding="{Binding Notes}" Width="*" MinWidth="100" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No partitions."
+                            <TextBlock Text="{l:Tr Main.NoPartitions}"
                                        Style="{StaticResource CaptionText}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
@@ -253,21 +257,21 @@
                                        Visibility="{Binding SelectedDisk.HasNoPartitions, Converter={StaticResource BoolToVisibility}}" />
                         </Grid>
                         <WrapPanel Margin="0,12,0,-8">
-                            <Button Content="Format..." Command="{Binding FormatCommand}" ToolTip="New file system. Erases the partition." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
-                            <Button Content="Delete" Command="{Binding DeleteCommand}" ToolTip="Remove the partition. Protected types use override." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
-                            <Button Content="Drive letter..." Command="{Binding ChangeLetterCommand}" ToolTip="Assign or change the drive letter." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
-                            <Button Content="Extend..." Command="{Binding ExtendCommand}" ToolTip="Grow into free space right after it. NTFS and ReFS only." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
-                            <Button Content="Shrink..." Command="{Binding ShrinkCommand}" ToolTip="Make it smaller and leave free space after it. NTFS only." ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.Format}" Command="{Binding FormatCommand}" ToolTip="{l:Tr Main.FormatTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.Delete}" Command="{Binding DeleteCommand}" ToolTip="{l:Tr Main.DeleteTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.DriveLetter}" Command="{Binding ChangeLetterCommand}" ToolTip="{l:Tr Main.DriveLetterTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.Extend}" Command="{Binding ExtendCommand}" ToolTip="{l:Tr Main.ExtendTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
+                            <Button Content="{l:Tr Main.Shrink}" Command="{Binding ShrinkCommand}" ToolTip="{l:Tr Main.ShrinkTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8" />
                             <Button Click="OpenMenu_Click" Margin="0,0,8,8">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="More" />
+                                    <TextBlock Text="{l:Tr Main.More}" />
                                     <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="8,2,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <Button.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="Remove letter" Command="{Binding RemoveLetterCommand}" ToolTip="Unmount the drive letter. The data stays." ToolTipService.ShowOnDisabled="True" />
-                                        <MenuItem Header="Change type..." Command="{Binding ChangeTypeCommand}" ToolTip="Change the partition type ID (set id)." ToolTipService.ShowOnDisabled="True" />
-                                        <MenuItem Header="GPT attributes..." Command="{Binding GptAttributesCommand}" ToolTip="Hidden, read-only, no default letter and other GPT flags." ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.RemoveLetter}" Command="{Binding RemoveLetterCommand}" ToolTip="{l:Tr Main.RemoveLetterTip}" ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.ChangeType}" Command="{Binding ChangeTypeCommand}" ToolTip="{l:Tr Main.ChangeTypeTip}" ToolTipService.ShowOnDisabled="True" />
+                                        <MenuItem Header="{l:Tr Main.GptAttributes}" Command="{Binding GptAttributesCommand}" ToolTip="{l:Tr Main.GptAttributesTip}" ToolTipService.ShowOnDisabled="True" />
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
@@ -279,7 +283,7 @@
         </Grid>
 
         <!-- diskpart output -->
-        <Expander Grid.Row="2" Header="diskpart output" Margin="0,12,0,0" IsExpanded="{Binding IsLogExpanded, Mode=TwoWay}">
+        <Expander Grid.Row="2" Header="{l:Tr Main.Output}" Margin="0,12,0,0" IsExpanded="{Binding IsLogExpanded, Mode=TwoWay}">
             <TextBox Text="{Binding LogText, Mode=OneWay}"
                      IsReadOnly="True"
                      FontFamily="{StaticResource MonoFont}"

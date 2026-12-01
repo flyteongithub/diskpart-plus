@@ -1,5 +1,6 @@
-using System.Windows;
 using System.Windows.Threading;
+using System.Windows;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.App.Views;
 using DiskpartPlus.Windows;
 
@@ -9,6 +10,7 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        Language.Apply(e.Args);
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandledException;
 
@@ -16,7 +18,7 @@ public partial class App : Application
         if (!Elevation.IsAdministrator())
         {
             MessageBox.Show(
-                "Diskpart+ needs to run as administrator.",
+                Ui.Get("App.NeedsAdmin"),
                 "Diskpart+",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About.Text" xml:space="preserve">
+    <value>Diskpart+ {0} von flyte
+MIT-Lizenz
+
+GitHub öffnen?</value>
+  </data>
+  <data name="App.NeedsAdmin" xml:space="preserve">
+    <value>Diskpart+ muss als Administrator ausgeführt werden.</value>
+  </data>
+  <data name="Bus.SdCard" xml:space="preserve">
+    <value>SD-Karte</value>
+  </data>
+  <data name="Bus.StorageSpaces" xml:space="preserve">
+    <value>Speicherplätze</value>
+  </data>
+  <data name="Bus.Virtual" xml:space="preserve">
+    <value>Virtuelle Festplatte</value>
+  </data>
+  <data name="Common.BootFiles" xml:space="preserve">
+    <value>Startdateien</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Common.Done" xml:space="preserve">
+    <value>Fertig.</value>
+  </data>
+  <data name="Common.ExitCode" xml:space="preserve">
+    <value>Exitcode {0}</value>
+  </data>
+  <data name="Common.Hidden" xml:space="preserve">
+    <value>Versteckt</value>
+  </data>
+  <data name="Common.PageFile" xml:space="preserve">
+    <value>Auslagerungsdatei</value>
+  </data>
+  <data name="Common.ReadOnly" xml:space="preserve">
+    <value>Schreibgeschützt</value>
+  </data>
+  <data name="Common.Running" xml:space="preserve">
+    <value>Läuft...</value>
+  </data>
+  <data name="Common.RunsHere" xml:space="preserve">
+    <value>Diskpart+ läuft hier</value>
+  </data>
+  <data name="Disk.BringOnline" xml:space="preserve">
+    <value>Online schalten</value>
+  </data>
+  <data name="Disk.ClearReadOnly" xml:space="preserve">
+    <value>Schreibschutz aufheben</value>
+  </data>
+  <data name="Disk.ClearReadOnlyTip" xml:space="preserve">
+    <value>Schreibschutz-Flag entfernen. Hilft bei den meisten hängenden „schreibgeschützten“ Laufwerken.</value>
+  </data>
+  <data name="Disk.MakeReadOnly" xml:space="preserve">
+    <value>Schreibschützen</value>
+  </data>
+  <data name="Disk.MakeReadOnlyTip" xml:space="preserve">
+    <value>Alle Schreibzugriffe auf den Datenträger sperren.</value>
+  </data>
+  <data name="Disk.NotSetUp" xml:space="preserve">
+    <value>Nicht eingerichtet</value>
+  </data>
+  <data name="Disk.OfflineTip" xml:space="preserve">
+    <value>Den Datenträger vor Windows verbergen. Die Daten bleiben unberührt.</value>
+  </data>
+  <data name="Disk.OnlineTip" xml:space="preserve">
+    <value>Den Datenträger wieder für Windows verfügbar machen.</value>
+  </data>
+  <data name="Disk.Subtitle" xml:space="preserve">
+    <value>Datenträger {0} · {1} · {2}</value>
+  </data>
+  <data name="Disk.TakeOffline" xml:space="preserve">
+    <value>Offline schalten</value>
+  </data>
+  <data name="Form.AllocationUnit" xml:space="preserve">
+    <value>Größe der Zuordnungseinheit</value>
+  </data>
+  <data name="Form.AttachVhdTitle" xml:space="preserve">
+    <value>Virtuelle Festplatte anfügen</value>
+  </data>
+  <data name="Form.Browse" xml:space="preserve">
+    <value>Durchsuchen...</value>
+  </data>
+  <data name="Form.ChangeLetterTitle" xml:space="preserve">
+    <value>{0} ändern</value>
+  </data>
+  <data name="Form.ChangeTypeTitle" xml:space="preserve">
+    <value>Typ ändern</value>
+  </data>
+  <data name="Form.CleanFirst" xml:space="preserve">
+    <value>Vorher bereinigen</value>
+  </data>
+  <data name="Form.ConvertTitle" xml:space="preserve">
+    <value>Konvertieren</value>
+  </data>
+  <data name="Form.ConvertTo" xml:space="preserve">
+    <value>Konvertieren in</value>
+  </data>
+  <data name="Form.CreateAndFormat" xml:space="preserve">
+    <value>Partition erstellen und formatieren</value>
+  </data>
+  <data name="Form.CreatePartitionTitle" xml:space="preserve">
+    <value>Partition erstellen</value>
+  </data>
+  <data name="Form.CreateVhdTitle" xml:space="preserve">
+    <value>Virtuelle Festplatte erstellen</value>
+  </data>
+  <data name="Form.Default" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Form.DefaultVhdName" xml:space="preserve">
+    <value>Virtuelle Festplatte.vhdx</value>
+  </data>
+  <data name="Form.DiskIdTitle" xml:space="preserve">
+    <value>Datenträger-ID ändern</value>
+  </data>
+  <data name="Form.DriveLetter" xml:space="preserve">
+    <value>Laufwerksbuchstabe</value>
+  </data>
+  <data name="Form.EmptyAllAfter" xml:space="preserve">
+    <value>Leer = gesamter freier Speicher dahinter</value>
+  </data>
+  <data name="Form.EmptyAllFree" xml:space="preserve">
+    <value>Leer = gesamter freier Speicher ({0})</value>
+  </data>
+  <data name="Form.Expandable" xml:space="preserve">
+    <value>Dynamisch erweiterbar</value>
+  </data>
+  <data name="Form.ExtendTitle" xml:space="preserve">
+    <value>Erweitern</value>
+  </data>
+  <data name="Form.File" xml:space="preserve">
+    <value>Datei</value>
+  </data>
+  <data name="Form.FileSystem" xml:space="preserve">
+    <value>Dateisystem</value>
+  </data>
+  <data name="Form.Fixed" xml:space="preserve">
+    <value>Feste Größe</value>
+  </data>
+  <data name="Form.FormatTitle" xml:space="preserve">
+    <value>Formatieren</value>
+  </data>
+  <data name="Form.FreeAmount" xml:space="preserve">
+    <value>{0} frei</value>
+  </data>
+  <data name="Form.GptTitle" xml:space="preserve">
+    <value>GPT-Attribute</value>
+  </data>
+  <data name="Form.GrowByMb" xml:space="preserve">
+    <value>Erweitern um (MB)</value>
+  </data>
+  <data name="Form.Label" xml:space="preserve">
+    <value>Bezeichnung</value>
+  </data>
+  <data name="Form.LayoutTitle" xml:space="preserve">
+    <value>Windows-Installationslayout</value>
+  </data>
+  <data name="Form.NewIdGuid" xml:space="preserve">
+    <value>Neue ID (GUID)</value>
+  </data>
+  <data name="Form.NewIdHex" xml:space="preserve">
+    <value>Neue ID (8 Hex-Ziffern)</value>
+  </data>
+  <data name="Form.NewType" xml:space="preserve">
+    <value>Neuer Typ</value>
+  </data>
+  <data name="Form.NextFree" xml:space="preserve">
+    <value>Nächster freier</value>
+  </data>
+  <data name="Form.NoDefaultLetter" xml:space="preserve">
+    <value>Kein Standard-Laufwerksbuchstabe</value>
+  </data>
+  <data name="Form.NoFileSystem" xml:space="preserve">
+    <value>Keins</value>
+  </data>
+  <data name="Form.NoLetter" xml:space="preserve">
+    <value>Keiner</value>
+  </data>
+  <data name="Form.PartitionStyle" xml:space="preserve">
+    <value>Partitionsstil</value>
+  </data>
+  <data name="Form.PartitionSubtitle" xml:space="preserve">
+    <value>Datenträger {0}, Partition {1}</value>
+  </data>
+  <data name="Form.Primary" xml:space="preserve">
+    <value>Primär</value>
+  </data>
+  <data name="Form.QuickFormat" xml:space="preserve">
+    <value>Schnellformatierung</value>
+  </data>
+  <data name="Form.RecoveryMb" xml:space="preserve">
+    <value>Wiederherstellung (MB)</value>
+  </data>
+  <data name="Form.Required" xml:space="preserve">
+    <value>Erforderlich (Plattform)</value>
+  </data>
+  <data name="Form.ShadowCopy" xml:space="preserve">
+    <value>Schattenkopie</value>
+  </data>
+  <data name="Form.ShrinkByMb" xml:space="preserve">
+    <value>Verkleinern um (MB)</value>
+  </data>
+  <data name="Form.ShrinkTitle" xml:space="preserve">
+    <value>Verkleinern</value>
+  </data>
+  <data name="Form.SizeGb" xml:space="preserve">
+    <value>Größe (GB)</value>
+  </data>
+  <data name="Form.SizeMb" xml:space="preserve">
+    <value>Größe (MB)</value>
+  </data>
+  <data name="Form.SystemMb" xml:space="preserve">
+    <value>Systempartition (MB)</value>
+  </data>
+  <data name="Form.Type" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Form.VhdOpenFilter" xml:space="preserve">
+    <value>Virtuelle Festplatten (*.vhdx;*.vhd)|*.vhdx;*.vhd</value>
+  </data>
+  <data name="Form.WholeGb" xml:space="preserve">
+    <value>Die Größe muss eine ganze Zahl in GB sein.</value>
+  </data>
+  <data name="Form.WholeMb" xml:space="preserve">
+    <value>Die Größe muss eine ganze Zahl in MB sein.</value>
+  </data>
+  <data name="Form.WholeNumbers" xml:space="preserve">
+    <value>Größen müssen ganze Zahlen sein.</value>
+  </data>
+  <data name="Form.WindowsLetter" xml:space="preserve">
+    <value>Laufwerksbuchstabe für Windows</value>
+  </data>
+  <data name="Form.WindowsSizeHelp" xml:space="preserve">
+    <value>Leer = Rest des Datenträgers. Mit einer Größe kommt dahinter eine Datenpartition dazu.</value>
+  </data>
+  <data name="Form.WipeTitle" xml:space="preserve">
+    <value>Löschen und neu einrichten</value>
+  </data>
+  <data name="Form.ZeroEverySector" xml:space="preserve">
+    <value>Jeden Sektor nullen (clean all, langsam)</value>
+  </data>
+  <data name="Form.ZeroNone" xml:space="preserve">
+    <value>0 = keine</value>
+  </data>
+  <data name="Language.WindowsDefault" xml:space="preserve">
+    <value>Windows-Standard</value>
+  </data>
+  <data name="Main.About" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Main.AttachVhd" xml:space="preserve">
+    <value>Anfügen...</value>
+  </data>
+  <data name="Main.AttachVhdTip" xml:space="preserve">
+    <value>Eine .vhdx- oder .vhd-Datei einbinden.</value>
+  </data>
+  <data name="Main.ChangeType" xml:space="preserve">
+    <value>Typ ändern...</value>
+  </data>
+  <data name="Main.ChangeTypeTip" xml:space="preserve">
+    <value>Partitionstyp-ID ändern (set id).</value>
+  </data>
+  <data name="Main.Clean" xml:space="preserve">
+    <value>Bereinigen</value>
+  </data>
+  <data name="Main.CleanAll" xml:space="preserve">
+    <value>Vollständig bereinigen</value>
+  </data>
+  <data name="Main.CleanAllTip" xml:space="preserve">
+    <value>Alle Partitionen entfernen und jeden Sektor nullen. Kann Stunden dauern.</value>
+  </data>
+  <data name="Main.CleanTip" xml:space="preserve">
+    <value>Alle Partitionen entfernen.</value>
+  </data>
+  <data name="Main.Convert" xml:space="preserve">
+    <value>In GPT / MBR konvertieren...</value>
+  </data>
+  <data name="Main.ConvertTip" xml:space="preserve">
+    <value>Partitionsstil wechseln. Bereinigt den Datenträger vorher, falls nötig.</value>
+  </data>
+  <data name="Main.CreatePartition" xml:space="preserve">
+    <value>Partition erstellen...</value>
+  </data>
+  <data name="Main.CreatePartitionTip" xml:space="preserve">
+    <value>Neue Partition im freien Speicher.</value>
+  </data>
+  <data name="Main.CreateVhd" xml:space="preserve">
+    <value>Erstellen...</value>
+  </data>
+  <data name="Main.CreateVhdTip" xml:space="preserve">
+    <value>Neue .vhdx- oder .vhd-Datei.</value>
+  </data>
+  <data name="Main.Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Main.DeleteTip" xml:space="preserve">
+    <value>Partition entfernen. Geschützte Typen über override.</value>
+  </data>
+  <data name="Main.Detach" xml:space="preserve">
+    <value>Trennen</value>
+  </data>
+  <data name="Main.DetachTip" xml:space="preserve">
+    <value>Diese virtuelle Festplatte trennen.</value>
+  </data>
+  <data name="Main.DiskId" xml:space="preserve">
+    <value>Datenträger-ID ändern...</value>
+  </data>
+  <data name="Main.DiskIdTip" xml:space="preserve">
+    <value>Neue GPT-GUID oder MBR-Signatur. Behebt ID-Konflikte nach dem Klonen.</value>
+  </data>
+  <data name="Main.Disks" xml:space="preserve">
+    <value>Datenträger</value>
+  </data>
+  <data name="Main.DriveLetter" xml:space="preserve">
+    <value>Laufwerksbuchstabe...</value>
+  </data>
+  <data name="Main.DriveLetterTip" xml:space="preserve">
+    <value>Laufwerksbuchstaben zuweisen oder ändern.</value>
+  </data>
+  <data name="Main.Extend" xml:space="preserve">
+    <value>Erweitern...</value>
+  </data>
+  <data name="Main.ExtendTip" xml:space="preserve">
+    <value>In den freien Speicher direkt dahinter erweitern. Nur NTFS und ReFS.</value>
+  </data>
+  <data name="Main.Format" xml:space="preserve">
+    <value>Formatieren...</value>
+  </data>
+  <data name="Main.FormatTip" xml:space="preserve">
+    <value>Neues Dateisystem. Löscht die Partition.</value>
+  </data>
+  <data name="Main.Free" xml:space="preserve">
+    <value>Frei</value>
+  </data>
+  <data name="Main.GptAttributes" xml:space="preserve">
+    <value>GPT-Attribute...</value>
+  </data>
+  <data name="Main.GptAttributesTip" xml:space="preserve">
+    <value>Versteckt, schreibgeschützt, kein Standardbuchstabe und andere GPT-Flags.</value>
+  </data>
+  <data name="Main.Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Main.Layout" xml:space="preserve">
+    <value>Windows-Installationslayout...</value>
+  </data>
+  <data name="Main.LayoutTip" xml:space="preserve">
+    <value>EFI-, MSR-, Windows- und Wiederherstellungspartition, bereit zum Installieren oder Anwenden eines Windows-Images.</value>
+  </data>
+  <data name="Main.Letter" xml:space="preserve">
+    <value>Buchstabe</value>
+  </data>
+  <data name="Main.More" xml:space="preserve">
+    <value>Mehr</value>
+  </data>
+  <data name="Main.NoPartitions" xml:space="preserve">
+    <value>Keine Partitionen.</value>
+  </data>
+  <data name="Main.Notes" xml:space="preserve">
+    <value>Hinweise</value>
+  </data>
+  <data name="Main.Output" xml:space="preserve">
+    <value>diskpart-Ausgabe</value>
+  </data>
+  <data name="Main.Partitions" xml:space="preserve">
+    <value>Partitionen</value>
+  </data>
+  <data name="Main.PickDisk" xml:space="preserve">
+    <value>Einen Datenträger auswählen.</value>
+  </data>
+  <data name="Main.Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Main.RefreshTip" xml:space="preserve">
+    <value>Alle Datenträger neu einlesen.</value>
+  </data>
+  <data name="Main.RemoveLetter" xml:space="preserve">
+    <value>Buchstaben entfernen</value>
+  </data>
+  <data name="Main.RemoveLetterTip" xml:space="preserve">
+    <value>Laufwerksbuchstaben entfernen. Die Daten bleiben.</value>
+  </data>
+  <data name="Main.Shrink" xml:space="preserve">
+    <value>Verkleinern...</value>
+  </data>
+  <data name="Main.ShrinkTip" xml:space="preserve">
+    <value>Verkleinern und dahinter freien Speicher lassen. Nur NTFS.</value>
+  </data>
+  <data name="Main.Size" xml:space="preserve">
+    <value>Größe</value>
+  </data>
+  <data name="Main.VirtualDisk" xml:space="preserve">
+    <value>Virtuelle Festplatte</value>
+  </data>
+  <data name="Main.Wipe" xml:space="preserve">
+    <value>Löschen und neu einrichten...</value>
+  </data>
+  <data name="Main.WipeTip" xml:space="preserve">
+    <value>Bereinigen, konvertieren und eine formatierte Partition über den ganzen Datenträger anlegen.</value>
+  </data>
+  <data name="Media.Hdd" xml:space="preserve">
+    <value>Festplatte</value>
+  </data>
+  <data name="Media.Scm" xml:space="preserve">
+    <value>Storage Class Memory</value>
+  </data>
+  <data name="Partition.CantRead" xml:space="preserve">
+    <value>Unter Windows nicht lesbar</value>
+  </data>
+  <data name="Partition.Encrypted" xml:space="preserve">
+    <value>{0}, verschlüsselt</value>
+  </data>
+  <data name="Plan.CantRun" xml:space="preserve">
+    <value>Das lässt sich nicht ausführen</value>
+  </data>
+  <data name="Plan.DisksChanged" xml:space="preserve">
+    <value>Nichts wurde ausgeführt. Die Datenträger haben sich geändert.</value>
+  </data>
+  <data name="Plan.EraseDisk" xml:space="preserve">
+    <value>Datenträger {0} löschen</value>
+  </data>
+  <data name="Plan.Run" xml:space="preserve">
+    <value>Ausführen</value>
+  </data>
+  <data name="Plan.Script" xml:space="preserve">
+    <value>Skript</value>
+  </data>
+  <data name="Plan.Stop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="Plan.Stopped" xml:space="preserve">
+    <value>Abgebrochen. Die Partitionen sind weg, der Rest wurde nicht genullt.</value>
+  </data>
+  <data name="Plan.WipeDisk" xml:space="preserve">
+    <value>Datenträger {0} überschreiben</value>
+  </data>
+  <data name="Role.Data" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="Role.Installer" xml:space="preserve">
+    <value>Installationsprogramm</value>
+  </data>
+  <data name="Role.Other" xml:space="preserve">
+    <value>Andere</value>
+  </data>
+  <data name="Role.Recovery" xml:space="preserve">
+    <value>Wiederherstellung</value>
+  </data>
+  <data name="Role.User" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="Segment.NotSetUpYet" xml:space="preserve">
+    <value>Noch nicht eingerichtet</value>
+  </data>
+  <data name="Segment.Unallocated" xml:space="preserve">
+    <value>Nicht zugeordnet</value>
+  </data>
+  <data name="Status.Disks" xml:space="preserve">
+    <value>{0} Datenträger</value>
+  </data>
+  <data name="Status.Failed" xml:space="preserve">
+    <value>Fehlgeschlagen.</value>
+  </data>
+  <data name="Status.OneDisk" xml:space="preserve">
+    <value>1 Datenträger</value>
+  </data>
+  <data name="Status.ReadFailed" xml:space="preserve">
+    <value>Die Datenträger konnten nicht gelesen werden.</value>
+  </data>
+  <data name="Status.Reading" xml:space="preserve">
+    <value>Datenträger werden gelesen...</value>
+  </data>
+</root>

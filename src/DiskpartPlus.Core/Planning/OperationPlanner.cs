@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
 using DiskpartPlus.Core.Safety;
@@ -22,7 +23,7 @@ public static class OperationPlanner
 
         if (list.Count == 0)
         {
-            issues.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.EmptyPlan, "Nothing to do."));
+            issues.Add(new PlanIssue(IssueSeverity.Blocker, IssueCodes.EmptyPlan, Text.Get("Plan.Empty")));
         }
 
         foreach (var operation in list)

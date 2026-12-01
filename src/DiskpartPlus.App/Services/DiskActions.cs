@@ -3,6 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Windows.Controls;
 using System.Windows;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.App.Views;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
@@ -28,13 +29,13 @@ internal static class DiskActions
     // Split out so the UI check in CI can open the form without waiting for someone to click.
     internal static (FormDialog Form, Func<IReadOnlyList<DiskOperation>> Read) WipeAndReuseForm(Window owner, StorageSnapshot snapshot, DiskInfo disk)
     {
-        var form = new FormDialog(owner, "Wipe and reuse", disk.DisplayName);
+        var form = new FormDialog(owner, Ui.Get("Form.WipeTitle"), disk.DisplayName);
 
-        var style = form.AddChoice("Partition style", StyleChoices());
-        var fileSystem = form.AddChoice("File system", FileSystemChoices(includeRefs: false));
-        var label = form.AddText("Label", "DATA");
-        var letter = form.AddChoice("Drive letter", LetterChoices(snapshot, includeNone: true));
-        var zero = form.AddCheck("Zero every sector (clean all, slow)", false);
+        var style = form.AddChoice(Ui.Get("Form.PartitionStyle"), StyleChoices());
+        var fileSystem = form.AddChoice(Ui.Get("Form.FileSystem"), FileSystemChoices(includeRefs: false));
+        var label = form.AddText(Ui.Get("Form.Label"), "DATA");
+        var letter = form.AddChoice(Ui.Get("Form.DriveLetter"), LetterChoices(snapshot, includeNone: true));
+        var zero = form.AddCheck(Ui.Get("Form.ZeroEverySector"), false);
 
         return (form, () => Core.Templates.WipeAndReuse.Build(disk.Number, new WipeAndReuseOptions
         {
@@ -48,21 +49,21 @@ internal static class DiskActions
 
     public static IReadOnlyList<DiskOperation>? CreatePartition(Window owner, StorageSnapshot snapshot, DiskInfo disk)
     {
-        var form = new FormDialog(owner, "Create partition", disk.DisplayName);
+        var form = new FormDialog(owner, Ui.Get("Form.CreatePartitionTitle"), disk.DisplayName);
 
-        var kinds = new List<(string, NewPartitionKind)> { ("Primary", NewPartitionKind.Primary) };
+        var kinds = new List<(string, NewPartitionKind)> { (Ui.Get("Form.Primary"), NewPartitionKind.Primary) };
         if (disk.Style == PartitionStyle.Gpt)
         {
             kinds.Add(("EFI", NewPartitionKind.Efi));
             kinds.Add(("MSR", NewPartitionKind.MicrosoftReserved));
         }
 
-        var kind = form.AddChoice("Type", kinds);
-        var size = form.AddText("Size (MB)", string.Empty, $"Empty = all free space ({disk.LargestFreeExtent})");
-        var fileSystem = form.AddChoice("File system", NoneOr(FileSystemChoices(includeRefs: true)), selectedIndex: 1);
-        var label = form.AddText("Label", "DATA");
-        var letter = form.AddChoice("Drive letter", LetterChoices(snapshot, includeNone: true));
-        form.Validate = () => OptionalMegabytes(size.Text, out _) ? null : "Size must be a whole number of MB.";
+        var kind = form.AddChoice(Ui.Get("Form.Type"), kinds);
+        var size = form.AddText(Ui.Get("Form.SizeMb"), string.Empty, Ui.Format("Form.EmptyAllFree", disk.LargestFreeExtent));
+        var fileSystem = form.AddChoice(Ui.Get("Form.FileSystem"), NoneOr(FileSystemChoices(includeRefs: true)), selectedIndex: 1);
+        var label = form.AddText(Ui.Get("Form.Label"), "DATA");
+        var letter = form.AddChoice(Ui.Get("Form.DriveLetter"), LetterChoices(snapshot, includeNone: true));
+        form.Validate = () => OptionalMegabytes(size.Text, out _) ? null : Ui.Get("Form.WholeMb");
 
         if (!form.Ask())
         {
@@ -85,17 +86,17 @@ internal static class DiskActions
 
     public static IReadOnlyList<DiskOperation>? WindowsLayout(Window owner, StorageSnapshot snapshot, DiskInfo disk)
     {
-        var form = new FormDialog(owner, "Windows install layout", disk.DisplayName);
-        var style = form.AddChoice("Partition style", new[] { ("GPT (UEFI)", PartitionStyle.Gpt), ("MBR (BIOS)", PartitionStyle.Mbr) });
-        var system = form.AddText("System partition (MB)", "260");
-        var windows = form.AddText("Windows (GB)", string.Empty, "Empty = rest of the disk. A size adds a data partition after it.");
-        var recovery = form.AddText("Recovery (MB)", "1024", "0 = none");
-        var letter = form.AddChoice("Windows drive letter", LetterChoices(snapshot, includeNone: true));
+        var form = new FormDialog(owner, Ui.Get("Form.LayoutTitle"), disk.DisplayName);
+        var style = form.AddChoice(Ui.Get("Form.PartitionStyle"), new[] { ("GPT (UEFI)", PartitionStyle.Gpt), ("MBR (BIOS)", PartitionStyle.Mbr) });
+        var system = form.AddText(Ui.Get("Form.SystemMb"), "260");
+        var windows = form.AddText("Windows (GB)", string.Empty, Ui.Get("Form.WindowsSizeHelp"));
+        var recovery = form.AddText(Ui.Get("Form.RecoveryMb"), "1024", Ui.Get("Form.ZeroNone"));
+        var letter = form.AddChoice(Ui.Get("Form.WindowsLetter"), LetterChoices(snapshot, includeNone: true));
 
         form.Validate = () =>
             WholeNumber(system.Text, allowEmpty: false, out _) && WholeNumber(windows.Text, allowEmpty: true, out _) && WholeNumber(recovery.Text, allowEmpty: false, out _)
                 ? null
-                : "Sizes must be whole numbers.";
+                : Ui.Get("Form.WholeNumbers");
 
         if (!form.Ask())
         {
@@ -118,9 +119,9 @@ internal static class DiskActions
 
     public static IReadOnlyList<DiskOperation>? ConvertStyle(Window owner, DiskInfo disk)
     {
-        var form = new FormDialog(owner, "Convert", disk.DisplayName);
-        var target = form.AddChoice("Convert to", StyleChoices(), selectedIndex: disk.Style == PartitionStyle.Gpt ? 1 : 0);
-        var clean = form.AddCheck("Clean first", disk.Partitions.Count > 0);
+        var form = new FormDialog(owner, Ui.Get("Form.ConvertTitle"), disk.DisplayName);
+        var target = form.AddChoice(Ui.Get("Form.ConvertTo"), StyleChoices(), selectedIndex: disk.Style == PartitionStyle.Gpt ? 1 : 0);
+        var clean = form.AddCheck(Ui.Get("Form.CleanFirst"), disk.Partitions.Count > 0);
 
         if (!form.Ask())
         {
@@ -143,19 +144,19 @@ internal static class DiskActions
             ? RandomNumberGenerator.GetInt32(0x10000000, int.MaxValue).ToString("X8", CultureInfo.InvariantCulture)
             : Guid.NewGuid().ToString("D").ToUpperInvariant();
 
-        var form = new FormDialog(owner, "Change disk ID", disk.DisplayName);
-        var id = form.AddText(disk.Style == PartitionStyle.Mbr ? "New ID (8 hex digits)" : "New ID (GUID)", suggested);
+        var form = new FormDialog(owner, Ui.Get("Form.DiskIdTitle"), disk.DisplayName);
+        var id = form.AddText(Ui.Get(disk.Style == PartitionStyle.Mbr ? "Form.NewIdHex" : "Form.NewIdGuid"), suggested);
 
         return form.Ask() ? [new SetDiskUniqueId(disk.Number, id.Text.Trim())] : null;
     }
 
     public static IReadOnlyList<DiskOperation>? Format(Window owner, PartitionInfo partition)
     {
-        var form = new FormDialog(owner, "Format", $"Disk {partition.DiskNumber}, partition {partition.Number}");
-        var fileSystem = form.AddChoice("File system", FileSystemChoices(includeRefs: true), selectedIndex: partition.Size > ByteSize.FromGigabytes(32) ? 1 : 0);
-        var label = form.AddText("Label", partition.Volume?.Label ?? "DATA");
-        var unit = form.AddChoice("Allocation unit", new (string, int?)[] { ("Default", null), ("4 KB", 4096), ("64 KB", 65536) });
-        var quick = form.AddCheck("Quick format", true);
+        var form = new FormDialog(owner, Ui.Get("Form.FormatTitle"), Ui.Format("Form.PartitionSubtitle", partition.DiskNumber, partition.Number));
+        var fileSystem = form.AddChoice(Ui.Get("Form.FileSystem"), FileSystemChoices(includeRefs: true), selectedIndex: partition.Size > ByteSize.FromGigabytes(32) ? 1 : 0);
+        var label = form.AddText(Ui.Get("Form.Label"), partition.Volume?.Label ?? "DATA");
+        var unit = form.AddChoice(Ui.Get("Form.AllocationUnit"), new (string, int?)[] { (Ui.Get("Form.Default"), null), ("4 KB", 4096), ("64 KB", 65536) });
+        var quick = form.AddCheck(Ui.Get("Form.QuickFormat"), true);
 
         if (!form.Ask())
         {
@@ -171,9 +172,9 @@ internal static class DiskActions
 
     public static IReadOnlyList<DiskOperation>? ChangeLetter(Window owner, StorageSnapshot snapshot, PartitionInfo partition)
     {
-        var title = partition.Letter is { } current ? $"Change {current.WithColon}" : "Drive letter";
-        var form = new FormDialog(owner, title, $"Disk {partition.DiskNumber}, partition {partition.Number}");
-        var letter = form.AddChoice("Drive letter", LetterChoices(snapshot, includeNone: false));
+        var title = partition.Letter is { } current ? Ui.Format("Form.ChangeLetterTitle", current.WithColon) : Ui.Get("Form.DriveLetter");
+        var form = new FormDialog(owner, title, Ui.Format("Form.PartitionSubtitle", partition.DiskNumber, partition.Number));
+        var letter = form.AddChoice(Ui.Get("Form.DriveLetter"), LetterChoices(snapshot, includeNone: false));
 
         if (!form.Ask())
         {
@@ -189,9 +190,9 @@ internal static class DiskActions
 
     public static IReadOnlyList<DiskOperation>? Extend(Window owner, PartitionInfo partition)
     {
-        var form = new FormDialog(owner, "Extend", $"Disk {partition.DiskNumber}, partition {partition.Number}");
-        var size = form.AddText("Grow by (MB)", string.Empty, "Empty = all free space after it");
-        form.Validate = () => OptionalMegabytes(size.Text, out _) ? null : "Size must be a whole number of MB.";
+        var form = new FormDialog(owner, Ui.Get("Form.ExtendTitle"), Ui.Format("Form.PartitionSubtitle", partition.DiskNumber, partition.Number));
+        var size = form.AddText(Ui.Get("Form.GrowByMb"), string.Empty, Ui.Get("Form.EmptyAllAfter"));
+        form.Validate = () => OptionalMegabytes(size.Text, out _) ? null : Ui.Get("Form.WholeMb");
 
         if (!form.Ask())
         {
@@ -205,9 +206,9 @@ internal static class DiskActions
     public static IReadOnlyList<DiskOperation>? Shrink(Window owner, PartitionInfo partition)
     {
         var free = partition.Volume?.FreeSpace;
-        var form = new FormDialog(owner, "Shrink", $"Disk {partition.DiskNumber}, partition {partition.Number}");
-        var size = form.AddText("Shrink by (MB)", "1024", free is { } f ? $"{f} free" : null);
-        form.Validate = () => OptionalMegabytes(size.Text, out var mb) && mb is > 0 ? null : "Size must be a whole number of MB.";
+        var form = new FormDialog(owner, Ui.Get("Form.ShrinkTitle"), Ui.Format("Form.PartitionSubtitle", partition.DiskNumber, partition.Number));
+        var size = form.AddText(Ui.Get("Form.ShrinkByMb"), "1024", free is { } f ? Ui.Format("Form.FreeAmount", f) : null);
+        form.Validate = () => OptionalMegabytes(size.Text, out var mb) && mb is > 0 ? null : Ui.Get("Form.WholeMb");
 
         if (!form.Ask())
         {
@@ -224,8 +225,8 @@ internal static class DiskActions
             .Where(t => disk.Style == PartitionStyle.Gpt ? t.GptId is not null : t.MbrId is not null)
             .ToList();
 
-        var form = new FormDialog(owner, "Change type", $"Disk {disk.Number}, partition {partition.Number}");
-        var choice = form.AddChoice("New type", types.Select(t => (t.Name, t)), selectedIndex: Math.Max(0, types.IndexOf(partition.Type)));
+        var form = new FormDialog(owner, Ui.Get("Form.ChangeTypeTitle"), Ui.Format("Form.PartitionSubtitle", disk.Number, partition.Number));
+        var choice = form.AddChoice(Ui.Get("Form.NewType"), types.Select(t => (t.Name, t)), selectedIndex: Math.Max(0, types.IndexOf(partition.Type)));
 
         return form.Ask() ? [new SetPartitionType(disk.Number, partition.Number, FormDialog.ValueOf<PartitionType>(choice))] : null;
     }
@@ -233,12 +234,12 @@ internal static class DiskActions
     public static IReadOnlyList<DiskOperation>? GptAttributes(Window owner, PartitionInfo partition)
     {
         var current = partition.GptAttributes;
-        var form = new FormDialog(owner, "GPT attributes", $"Disk {partition.DiskNumber}, partition {partition.Number}");
-        var noLetter = form.AddCheck("No default drive letter", current.HasFlag(GptAttributeFlags.NoDriveLetter));
-        var hidden = form.AddCheck("Hidden", current.HasFlag(GptAttributeFlags.Hidden));
-        var readOnly = form.AddCheck("Read-only", current.HasFlag(GptAttributeFlags.ReadOnly));
-        var shadow = form.AddCheck("Shadow copy", current.HasFlag(GptAttributeFlags.ShadowCopy));
-        var required = form.AddCheck("Required (platform)", current.HasFlag(GptAttributeFlags.RequiredPartition));
+        var form = new FormDialog(owner, Ui.Get("Form.GptTitle"), Ui.Format("Form.PartitionSubtitle", partition.DiskNumber, partition.Number));
+        var noLetter = form.AddCheck(Ui.Get("Form.NoDefaultLetter"), current.HasFlag(GptAttributeFlags.NoDriveLetter));
+        var hidden = form.AddCheck(Ui.Get("Common.Hidden"), current.HasFlag(GptAttributeFlags.Hidden));
+        var readOnly = form.AddCheck(Ui.Get("Common.ReadOnly"), current.HasFlag(GptAttributeFlags.ReadOnly));
+        var shadow = form.AddCheck(Ui.Get("Form.ShadowCopy"), current.HasFlag(GptAttributeFlags.ShadowCopy));
+        var required = form.AddCheck(Ui.Get("Form.Required"), current.HasFlag(GptAttributeFlags.RequiredPartition));
 
         if (!form.Ask())
         {
@@ -263,20 +264,20 @@ internal static class DiskActions
 
     internal static (FormDialog Form, Func<IReadOnlyList<DiskOperation>> Read) CreateVirtualDiskForm(Window owner, StorageSnapshot snapshot)
     {
-        var defaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Virtual disk.vhdx");
-        var form = new FormDialog(owner, "Create virtual disk");
-        var path = form.AddPath("File", defaultPath, save: true, "VHDX (*.vhdx)|*.vhdx|VHD (*.vhd)|*.vhd", ".vhdx");
-        var size = form.AddText("Size (GB)", "20");
-        var allocation = form.AddChoice("Type", new[] { ("Expandable", VirtualDiskAllocation.Expandable), ("Fixed", VirtualDiskAllocation.Fixed) });
-        var setup = form.AddCheck("Create and format a partition", true);
-        var style = form.AddChoice("Partition style", StyleChoices());
-        var fileSystem = form.AddChoice("File system", FileSystemChoices(includeRefs: true), selectedIndex: 1);
-        var label = form.AddText("Label", "VHD");
-        var letter = form.AddChoice("Drive letter", LetterChoices(snapshot, includeNone: true));
+        var defaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Ui.Get("Form.DefaultVhdName"));
+        var form = new FormDialog(owner, Ui.Get("Form.CreateVhdTitle"));
+        var path = form.AddPath(Ui.Get("Form.File"), defaultPath, save: true, "VHDX (*.vhdx)|*.vhdx|VHD (*.vhd)|*.vhd", ".vhdx");
+        var size = form.AddText(Ui.Get("Form.SizeGb"), "20");
+        var allocation = form.AddChoice(Ui.Get("Form.Type"), new[] { (Ui.Get("Form.Expandable"), VirtualDiskAllocation.Expandable), (Ui.Get("Form.Fixed"), VirtualDiskAllocation.Fixed) });
+        var setup = form.AddCheck(Ui.Get("Form.CreateAndFormat"), true);
+        var style = form.AddChoice(Ui.Get("Form.PartitionStyle"), StyleChoices());
+        var fileSystem = form.AddChoice(Ui.Get("Form.FileSystem"), FileSystemChoices(includeRefs: true), selectedIndex: 1);
+        var label = form.AddText(Ui.Get("Form.Label"), "VHD");
+        var letter = form.AddChoice(Ui.Get("Form.DriveLetter"), LetterChoices(snapshot, includeNone: true));
 
         form.Validate = () => long.TryParse(size.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var gb) && gb > 0
             ? null
-            : "Size must be a whole number of GB.";
+            : Ui.Get("Form.WholeGb");
 
         return (form, () => ReadVirtualDiskForm(path, size, allocation, setup, style, fileSystem, label, letter));
     }
@@ -305,9 +306,9 @@ internal static class DiskActions
 
     public static IReadOnlyList<DiskOperation>? AttachVirtualDisk(Window owner)
     {
-        var form = new FormDialog(owner, "Attach virtual disk");
-        var path = form.AddPath("File", string.Empty, save: false, "Virtual disks (*.vhdx;*.vhd)|*.vhdx;*.vhd", ".vhdx");
-        var readOnly = form.AddCheck("Read-only", false);
+        var form = new FormDialog(owner, Ui.Get("Form.AttachVhdTitle"));
+        var path = form.AddPath(Ui.Get("Form.File"), string.Empty, save: false, Ui.Get("Form.VhdOpenFilter"), ".vhdx");
+        var readOnly = form.AddCheck(Ui.Get("Common.ReadOnly"), false);
 
         return form.Ask() ? [new Core.Operations.AttachVirtualDisk(path.Text.Trim(), readOnly.IsChecked == true)] : null;
     }
@@ -339,14 +340,14 @@ internal static class DiskActions
     }
 
     private static IEnumerable<(string, FileSystemKind?)> NoneOr(IEnumerable<(string Text, FileSystemKind Value)> choices) =>
-        new (string, FileSystemKind?)[] { ("None", null) }.Concat(choices.Select(c => (c.Text, (FileSystemKind?)c.Value)));
+        new (string, FileSystemKind?)[] { (Ui.Get("Form.NoFileSystem"), null) }.Concat(choices.Select(c => (c.Text, (FileSystemKind?)c.Value)));
 
     private static List<(string, LetterChoice)> LetterChoices(StorageSnapshot snapshot, bool includeNone)
     {
-        var choices = new List<(string, LetterChoice)> { ("Next free", new LetterChoice(null, false)) };
+        var choices = new List<(string, LetterChoice)> { (Ui.Get("Form.NextFree"), new LetterChoice(null, false)) };
         if (includeNone)
         {
-            choices.Add(("None", new LetterChoice(null, true)));
+            choices.Add((Ui.Get("Form.NoLetter"), new LetterChoice(null, true)));
         }
 
         choices.AddRange(snapshot.AvailableLetters().Select(l => (l.WithColon, new LetterChoice(l, false))));

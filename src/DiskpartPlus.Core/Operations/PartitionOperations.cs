@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
 
@@ -7,7 +8,7 @@ public sealed record FormatPartition(int DiskNumber, int PartitionNumber, Format
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
     public override string Describe() =>
-        $"Format disk {DiskNumber} partition {PartitionNumber} as {Format.Describe()}";
+        Text.Format("Op.Format", DiskNumber, PartitionNumber, Format.Describe());
 }
 
 /// <summary>
@@ -18,7 +19,7 @@ public sealed record DeletePartition(int DiskNumber, int PartitionNumber, bool O
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
     public override string Describe() =>
-        $"Delete disk {DiskNumber} partition {PartitionNumber}" + (Override ? " (override)" : string.Empty);
+        Text.Format(Override ? "Op.DeleteOverride" : "Op.Delete", DiskNumber, PartitionNumber);
 }
 
 /// <summary>Grows a partition into the free space straight after it. A null size means "all of it".</summary>
@@ -26,14 +27,14 @@ public sealed record ExtendPartition(int DiskNumber, int PartitionNumber, ByteSi
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
     public override string Describe() => By is { } by
-        ? $"Grow disk {DiskNumber} partition {PartitionNumber} by {by}"
-        : $"Grow disk {DiskNumber} partition {PartitionNumber} into all the free space after it";
+        ? Text.Format("Op.ExtendBy", DiskNumber, PartitionNumber, by)
+        : Text.Format("Op.ExtendAll", DiskNumber, PartitionNumber);
 }
 
 public sealed record ShrinkPartition(int DiskNumber, int PartitionNumber, ByteSize By)
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
-    public override string Describe() => $"Shrink disk {DiskNumber} partition {PartitionNumber} by {By}";
+    public override string Describe() => Text.Format("Op.Shrink", DiskNumber, PartitionNumber, By);
 }
 
 /// <summary>
@@ -45,10 +46,10 @@ public sealed record AssignDriveLetter(int DiskNumber, int PartitionNumber, Driv
 {
     public override string Describe()
     {
-        var target = Letter is { } letter ? letter.WithColon : "the next free letter";
+        var target = Letter is { } letter ? letter.WithColon : Text.Get("Op.TheNextFreeLetter");
         return Replacing is { } old
-            ? $"Change {old.WithColon} on disk {DiskNumber} partition {PartitionNumber} to {target}"
-            : $"Give disk {DiskNumber} partition {PartitionNumber} {target}";
+            ? Text.Format("Op.ChangeLetter", old.WithColon, DiskNumber, PartitionNumber, target)
+            : Text.Format("Op.GiveLetter", DiskNumber, PartitionNumber, target);
     }
 }
 
@@ -56,19 +57,19 @@ public sealed record RemoveDriveLetter(int DiskNumber, int PartitionNumber, Driv
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
     public override string Describe() =>
-        $"Remove {Letter.WithColon} from disk {DiskNumber} partition {PartitionNumber}";
+        Text.Format("Op.RemoveLetter", Letter.WithColon, DiskNumber, PartitionNumber);
 }
 
 public sealed record SetPartitionType(int DiskNumber, int PartitionNumber, PartitionType Type)
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
     public override string Describe() =>
-        $"Change the type of disk {DiskNumber} partition {PartitionNumber} to {Type.Name}";
+        Text.Format("Op.SetType", DiskNumber, PartitionNumber, Type.Name);
 }
 
 public sealed record SetGptAttributes(int DiskNumber, int PartitionNumber, GptAttributeFlags Attributes)
     : PartitionScopedOperation(DiskNumber, PartitionNumber)
 {
     public override string Describe() =>
-        $"Set GPT attributes on disk {DiskNumber} partition {PartitionNumber} to 0x{(ulong)Attributes:X16}";
+        Text.Format("Op.SetAttributes", DiskNumber, PartitionNumber, $"0x{(ulong)Attributes:X16}");
 }

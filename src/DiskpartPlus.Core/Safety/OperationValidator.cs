@@ -1,4 +1,5 @@
 using System.Globalization;
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Operations;
 using DiskpartPlus.Core.Partitions;
@@ -88,7 +89,7 @@ internal static class OperationValidator
             case DetachVirtualDisk detach:
                 if (CheckPath(detach, state, issues) && state.Snapshot.FindVirtualDisk(detach.FilePath) is null)
                 {
-                    issues.Add(Blocker(IssueCodes.NotAttached, "Not attached.", detach));
+                    issues.Add(Blocker(IssueCodes.NotAttached, Text.Get("Issue.NotAttached"), detach));
                 }
 
                 break;
@@ -100,7 +101,7 @@ internal static class OperationValidator
         var disk = state.ResolveDisk(operation, issues);
         if (disk is { IsOffline: true })
         {
-            issues.Add(Blocker(IssueCodes.DiskOffline, $"Disk {disk.Number} is offline.", operation));
+            issues.Add(Blocker(IssueCodes.DiskOffline, Text.Format("Issue.DiskOffline", disk.Number), operation));
         }
 
         return disk;
@@ -111,7 +112,7 @@ internal static class OperationValidator
         var disk = CheckOnlineDisk(operation, state, issues);
         if (disk is { IsReadOnly: true })
         {
-            issues.Add(Blocker(IssueCodes.DiskReadOnly, $"Disk {disk.Number} is read-only.", operation));
+            issues.Add(Blocker(IssueCodes.DiskReadOnly, Text.Format("Issue.DiskReadOnly", disk.Number), operation));
         }
 
         return disk;
@@ -127,7 +128,7 @@ internal static class OperationValidator
     {
         if (convert.To is not (PartitionStyle.Gpt or PartitionStyle.Mbr))
         {
-            issues.Add(Blocker(IssueCodes.InvalidStyle, "Pick GPT or MBR.", convert));
+            issues.Add(Blocker(IssueCodes.InvalidStyle, Text.Get("Issue.PickStyle"), convert));
             return;
         }
 
@@ -140,12 +141,12 @@ internal static class OperationValidator
         if (!state.IsEmpty(disk))
         {
             issues.Add(Blocker(IssueCodes.DiskNotEmpty,
-                $"Disk {disk.Number} has partitions. Clean it first.", convert));
+                Text.Format("Issue.HasPartitions", disk.Number), convert));
         }
         else if (state.StyleOf(disk) == convert.To)
         {
             issues.Add(Blocker(IssueCodes.AlreadyThatStyle,
-                $"Disk {disk.Number} is already {Style(convert.To)}.", convert));
+                Text.Format("Issue.AlreadyStyle", disk.Number, Style(convert.To)), convert));
         }
     }
 
@@ -169,13 +170,13 @@ internal static class OperationValidator
 
         if (!valid)
         {
-            var expected = style switch
+            var key = style switch
             {
-                PartitionStyle.Gpt => "a GUID",
-                PartitionStyle.Mbr => "8 hex digits",
-                _ => "to be GPT or MBR first",
+                PartitionStyle.Gpt => "Issue.DiskIdGuid",
+                PartitionStyle.Mbr => "Issue.DiskIdHex",
+                _ => "Issue.DiskIdNoStyle",
             };
-            issues.Add(Blocker(IssueCodes.InvalidDiskId, $"Disk {disk.Number} needs {expected}.", uniqueId));
+            issues.Add(Blocker(IssueCodes.InvalidDiskId, Text.Format(key, disk.Number), uniqueId));
         }
     }
 
@@ -190,7 +191,7 @@ internal static class OperationValidator
         var style = state.StyleOf(disk);
         if (create.Kind is NewPartitionKind.Efi or NewPartitionKind.MicrosoftReserved && style != PartitionStyle.Gpt)
         {
-            issues.Add(Blocker(IssueCodes.GptOnly, "EFI and MSR partitions need a GPT disk.", create));
+            issues.Add(Blocker(IssueCodes.GptOnly, Text.Get("Issue.EfiMsrNeedGpt"), create));
         }
 
         var free = state.FreeSpaceOn(disk);
@@ -198,16 +199,16 @@ internal static class OperationValidator
         {
             if (size.WholeMegabytes < 1)
             {
-                issues.Add(Blocker(IssueCodes.TooSmall, "Minimum is 1 MB.", create));
+                issues.Add(Blocker(IssueCodes.TooSmall, Text.Get("Issue.Min1Mb"), create));
             }
             else if (size > free)
             {
-                issues.Add(Blocker(IssueCodes.NotEnoughSpace, $"Only {free} free.", create));
+                issues.Add(Blocker(IssueCodes.NotEnoughSpace, Text.Format("Issue.OnlyFree", free), create));
             }
         }
         else if (free.WholeMegabytes < 1)
         {
-            issues.Add(Blocker(IssueCodes.NotEnoughSpace, $"No free space on disk {disk.Number}.", create));
+            issues.Add(Blocker(IssueCodes.NotEnoughSpace, Text.Format("Issue.NoFreeSpace", disk.Number), create));
         }
 
         if (create.Format is not null)
@@ -217,24 +218,24 @@ internal static class OperationValidator
 
         if (create.Assign?.Letter is { } letter && state.IsLetterTaken(letter))
         {
-            issues.Add(Blocker(IssueCodes.LetterInUse, $"{letter.WithColon} is taken.", create));
+            issues.Add(Blocker(IssueCodes.LetterInUse, Text.Format("Issue.LetterTaken", letter.WithColon), create));
         }
 
         // Type and flags apply to the disk as it will be by this step.
         var styleAfter = style == PartitionStyle.Raw ? PartitionStyle.Mbr : style;
         if (create.SetType is { } type && type.DiskpartId(styleAfter) is null)
         {
-            issues.Add(Blocker(IssueCodes.TypeDoesNotFitDisk, $"{type.Name} isn't valid on a {Style(styleAfter)} disk.", create));
+            issues.Add(Blocker(IssueCodes.TypeDoesNotFitDisk, Text.Format("Issue.TypeNotValid", type.Name, Style(styleAfter)), create));
         }
 
         if (create.Attributes is not null && styleAfter != PartitionStyle.Gpt)
         {
-            issues.Add(Blocker(IssueCodes.GptOnly, "GPT disks only.", create));
+            issues.Add(Blocker(IssueCodes.GptOnly, Text.Get("Issue.GptOnly"), create));
         }
 
         if (create.Active && styleAfter != PartitionStyle.Mbr)
         {
-            issues.Add(Blocker(IssueCodes.MbrOnly, "Only MBR partitions can be marked active.", create));
+            issues.Add(Blocker(IssueCodes.MbrOnly, Text.Get("Issue.MbrActiveOnly"), create));
         }
     }
 
@@ -254,31 +255,33 @@ internal static class OperationValidator
         var fs = spec.FileSystem;
         if (!fs.CanFormatTo())
         {
-            issues.Add(Blocker(IssueCodes.CantFormatTo, "Can't format to that.", operation));
+            issues.Add(Blocker(IssueCodes.CantFormatTo, Text.Get("Issue.CantFormat"), operation));
             return;
         }
 
         if (spec.Label.Length > fs.MaxLabelLength())
         {
             issues.Add(Blocker(IssueCodes.LabelTooLong,
-                $"{fs.DisplayName()} labels are {fs.MaxLabelLength()} characters max.", operation));
+                Text.Format("Issue.LabelTooLong", fs.DisplayName(), fs.MaxLabelLength()), operation));
         }
 
         if (fs.FindBadLabelChar(spec.Label) is { } bad)
         {
-            var shown = char.IsControl(bad) ? "a control character" : $"\"{bad}\"";
-            issues.Add(Blocker(IssueCodes.LabelBadCharacter, $"{fs.DisplayName()} labels can't contain {shown}.", operation));
+            var message = char.IsControl(bad)
+                ? Text.Format("Issue.LabelControlChar", fs.DisplayName())
+                : Text.Format("Issue.LabelBadChar", fs.DisplayName(), bad);
+            issues.Add(Blocker(IssueCodes.LabelBadCharacter, message, operation));
         }
         else if (!state.Context.ScriptCanHold(spec.Label))
         {
             issues.Add(Blocker(IssueCodes.UnsupportedCharacters,
-                "diskpart can't handle some characters in that label on this PC.", operation));
+                Text.Get("Issue.LabelCodePage"), operation));
         }
 
         if (fs == FileSystemKind.Fat32 && size > Fat32FormatLimit)
         {
             issues.Add(Blocker(IssueCodes.Fat32TooLarge,
-                "Windows won't format FAT32 over 32 GB. Use exFAT.", operation));
+                Text.Get("Issue.Fat32TooBig"), operation));
         }
     }
 
@@ -293,7 +296,7 @@ internal static class OperationValidator
         if (partition.FileSystem is not (FileSystemKind.Ntfs or FileSystemKind.Refs or FileSystemKind.None))
         {
             issues.Add(Blocker(IssueCodes.UnsupportedFileSystem,
-                "Only NTFS and ReFS can be extended.", extend));
+                Text.Get("Issue.ExtendFs"), extend));
         }
 
         // The free space has to come straight after the partition.
@@ -302,11 +305,11 @@ internal static class OperationValidator
 
         if (room.WholeMegabytes < 1)
         {
-            issues.Add(Blocker(IssueCodes.NoSpaceAfter, "No free space right after this partition.", extend));
+            issues.Add(Blocker(IssueCodes.NoSpaceAfter, Text.Get("Issue.NoSpaceAfter"), extend));
         }
         else if (extend.By is { } by && by > room)
         {
-            issues.Add(Blocker(IssueCodes.NotEnoughSpace, $"Only {room} free after it.", extend));
+            issues.Add(Blocker(IssueCodes.NotEnoughSpace, Text.Format("Issue.OnlyFreeAfter", room), extend));
         }
     }
 
@@ -321,18 +324,18 @@ internal static class OperationValidator
         if (partition.FileSystem != FileSystemKind.Ntfs)
         {
             issues.Add(Blocker(IssueCodes.UnsupportedFileSystem,
-                "Only NTFS can be shrunk.", shrink));
+                Text.Get("Issue.ShrinkFs"), shrink));
             return;
         }
 
         if (shrink.By.WholeMegabytes < 1)
         {
-            issues.Add(Blocker(IssueCodes.TooSmall, "Minimum is 1 MB.", shrink));
+            issues.Add(Blocker(IssueCodes.TooSmall, Text.Get("Issue.Min1Mb"), shrink));
         }
         else if (partition.Volume is { } volume && shrink.By >= volume.FreeSpace)
         {
             issues.Add(Blocker(IssueCodes.NotEnoughSpace,
-                $"Only {volume.FreeSpace} free on it.", shrink));
+                Text.Format("Issue.OnlyFreeOn", volume.FreeSpace), shrink));
         }
     }
 
@@ -348,18 +351,18 @@ internal static class OperationValidator
         {
             if (partition.Letter != old)
             {
-                issues.Add(Blocker(IssueCodes.LetterMismatch, $"It doesn't have {old.WithColon}.", assign));
+                issues.Add(Blocker(IssueCodes.LetterMismatch, Text.Format("Issue.DoesntHaveLetter", old.WithColon), assign));
             }
         }
         else if (partition.Letter is { } existing)
         {
             issues.Add(Blocker(IssueCodes.AlreadyHasLetter,
-                $"Already has {existing.WithColon}.", assign));
+                Text.Format("Issue.AlreadyHasLetter", existing.WithColon), assign));
         }
 
         if (assign.Letter is { } letter && letter != assign.Replacing && state.IsLetterTaken(letter))
         {
-            issues.Add(Blocker(IssueCodes.LetterInUse, $"{letter.WithColon} is taken.", assign));
+            issues.Add(Blocker(IssueCodes.LetterInUse, Text.Format("Issue.LetterTaken", letter.WithColon), assign));
         }
     }
 
@@ -368,7 +371,7 @@ internal static class OperationValidator
         var partition = CheckWritablePartition(remove, state, issues);
         if (partition is not null && partition.Letter != remove.Letter)
         {
-            issues.Add(Blocker(IssueCodes.LetterMismatch, $"It doesn't have {remove.Letter.WithColon}.", remove));
+            issues.Add(Blocker(IssueCodes.LetterMismatch, Text.Format("Issue.DoesntHaveLetter", remove.Letter.WithColon), remove));
         }
     }
 
@@ -384,7 +387,7 @@ internal static class OperationValidator
         if (setType.Type.DiskpartId(style) is null)
         {
             issues.Add(Blocker(IssueCodes.TypeDoesNotFitDisk,
-                $"{setType.Type.Name} isn't valid on a {Style(style)} disk.", setType));
+                Text.Format("Issue.TypeNotValid", setType.Type.Name, Style(style)), setType));
         }
     }
 
@@ -393,7 +396,7 @@ internal static class OperationValidator
         var partition = CheckWritablePartition(attributes, state, issues);
         if (partition is not null && state.Snapshot.FindDisk(attributes.DiskNumber) is { } disk && state.StyleOf(disk) != PartitionStyle.Gpt)
         {
-            issues.Add(Blocker(IssueCodes.GptOnly, "GPT disks only.", attributes));
+            issues.Add(Blocker(IssueCodes.GptOnly, Text.Get("Issue.GptOnly"), attributes));
         }
     }
 
@@ -407,7 +410,7 @@ internal static class OperationValidator
         if (state.Context.FileExists(create.FilePath))
         {
             issues.Add(Blocker(IssueCodes.FileExists,
-                $"{create.FilePath} already exists.", create));
+                Text.Format("Issue.FileExists", create.FilePath), create));
         }
 
         var isVhdx = create.FilePath.EndsWith(".vhdx", StringComparison.OrdinalIgnoreCase);
@@ -415,26 +418,26 @@ internal static class OperationValidator
 
         if (create.MaximumSize < MinimumVirtualDisk)
         {
-            issues.Add(Blocker(IssueCodes.TooSmall, "Minimum is 3 MB.", create));
+            issues.Add(Blocker(IssueCodes.TooSmall, Text.Get("Issue.Min3Mb"), create));
         }
         else if (create.MaximumSize > limit)
         {
             issues.Add(Blocker(IssueCodes.VirtualDiskTooBig,
-                isVhdx ? "VHDX max is 64 TB." : "VHD max is 2040 GB. Use .vhdx.", create));
+                Text.Get(isVhdx ? "Issue.VhdxMax" : "Issue.VhdMax"), create));
         }
 
         if (create.Setup is { } setup)
         {
             if (setup.Style is not (PartitionStyle.Gpt or PartitionStyle.Mbr))
             {
-                issues.Add(Blocker(IssueCodes.InvalidStyle, "Pick GPT or MBR.", create));
+                issues.Add(Blocker(IssueCodes.InvalidStyle, Text.Get("Issue.PickStyle"), create));
             }
 
             CheckFormatSpec(setup.Format, create.MaximumSize, create, state, issues);
 
             if (setup.Assign?.Letter is { } letter && state.IsLetterTaken(letter))
             {
-                issues.Add(Blocker(IssueCodes.LetterInUse, $"{letter.WithColon} is taken.", create));
+                issues.Add(Blocker(IssueCodes.LetterInUse, Text.Format("Issue.LetterTaken", letter.WithColon), create));
             }
         }
     }
@@ -448,11 +451,11 @@ internal static class OperationValidator
 
         if (!state.Context.FileExists(attach.FilePath))
         {
-            issues.Add(Blocker(IssueCodes.FileMissing, $"{attach.FilePath} not found.", attach));
+            issues.Add(Blocker(IssueCodes.FileMissing, Text.Format("Issue.FileMissing", attach.FilePath), attach));
         }
         else if (state.Snapshot.FindVirtualDisk(attach.FilePath) is { } disk)
         {
-            issues.Add(Blocker(IssueCodes.AlreadyAttached, $"Already attached as disk {disk.Number}.", attach));
+            issues.Add(Blocker(IssueCodes.AlreadyAttached, Text.Format("Issue.AlreadyAttached", disk.Number), attach));
         }
     }
 
@@ -473,16 +476,16 @@ internal static class OperationValidator
             }
 
             issues.Add(Blocker(IssueCodes.UnsupportedCharacters,
-                "diskpart can't handle some characters in that path on this PC.", operation));
+                Text.Get("Issue.PathCodePage"), operation));
             return false;
         }
 
         issues.Add(Blocker(IssueCodes.InvalidPath,
-            "Needs a full path ending in .vhd or .vhdx.", operation));
+            Text.Get("Issue.PathFormat"), operation));
         return false;
     }
 
-    private static string Style(PartitionStyle style) => style == PartitionStyle.Raw ? "uninitialised" : style.ToString().ToUpperInvariant();
+    private static string Style(PartitionStyle style) => style == PartitionStyle.Raw ? Text.Get("Style.Raw") : style.ToString().ToUpperInvariant();
 
     private static PlanIssue Blocker(string code, string message, DiskOperation operation) =>
         new(IssueSeverity.Blocker, code, message) { Operation = operation };

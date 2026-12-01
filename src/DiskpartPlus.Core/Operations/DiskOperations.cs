@@ -1,3 +1,4 @@
+using DiskpartPlus.Core.Localization;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
 
@@ -6,30 +7,24 @@ namespace DiskpartPlus.Core.Operations;
 /// <summary>Removes every partition from the disk. With ZeroEverySector it also writes zeros over the whole thing.</summary>
 public sealed record CleanDisk(int DiskNumber, bool ZeroEverySector = false) : DiskScopedOperation(DiskNumber)
 {
-    public override string Describe() => ZeroEverySector
-        ? $"Clean all disk {DiskNumber} (zero every sector)"
-        : $"Clean disk {DiskNumber}";
+    public override string Describe() => Text.Format(ZeroEverySector ? "Op.CleanAll" : "Op.Clean", DiskNumber);
 }
 
 /// <summary>Switches an empty disk between GPT and MBR.</summary>
 public sealed record ConvertPartitionStyle(int DiskNumber, PartitionStyle To) : DiskScopedOperation(DiskNumber)
 {
-    public override string Describe() => $"Convert disk {DiskNumber} to {To.ToString().ToUpperInvariant()}";
+    public override string Describe() => Text.Format("Op.Convert", DiskNumber, To.ToString().ToUpperInvariant());
 }
 
 public sealed record SetDiskOnline(int DiskNumber, bool Online) : DiskScopedOperation(DiskNumber)
 {
-    public override string Describe() => Online
-        ? $"Bring disk {DiskNumber} online"
-        : $"Take disk {DiskNumber} offline";
+    public override string Describe() => Text.Format(Online ? "Op.Online" : "Op.Offline", DiskNumber);
 }
 
 /// <summary>Sets or clears the read-only flag. Clearing it fixes a lot of "write protected" USB sticks.</summary>
 public sealed record SetDiskReadOnly(int DiskNumber, bool ReadOnly) : DiskScopedOperation(DiskNumber)
 {
-    public override string Describe() => ReadOnly
-        ? $"Make disk {DiskNumber} read-only"
-        : $"Clear the read-only flag on disk {DiskNumber}";
+    public override string Describe() => Text.Format(ReadOnly ? "Op.ReadOnlyOn" : "Op.ReadOnlyOff", DiskNumber);
 }
 
 /// <summary>
@@ -38,7 +33,7 @@ public sealed record SetDiskReadOnly(int DiskNumber, bool ReadOnly) : DiskScoped
 /// </summary>
 public sealed record SetDiskUniqueId(int DiskNumber, string Id) : DiskScopedOperation(DiskNumber)
 {
-    public override string Describe() => $"Change the ID of disk {DiskNumber} to {Id}";
+    public override string Describe() => Text.Format("Op.DiskId", DiskNumber, Id);
 }
 
 /// <summary>
@@ -62,15 +57,15 @@ public sealed record CreatePartition(
 
     public override string Describe()
     {
-        var kind = Kind switch
+        var key = Kind switch
         {
-            NewPartitionKind.Efi => "EFI",
-            NewPartitionKind.MicrosoftReserved => "Microsoft reserved",
-            _ => "primary",
+            NewPartitionKind.Efi => "Op.CreateEfi",
+            NewPartitionKind.MicrosoftReserved => "Op.CreateMsr",
+            _ => "Op.CreatePrimary",
         };
 
-        var size = Size is { } s ? s.ToString() : "all free space";
-        var text = $"Create {kind} partition on disk {DiskNumber} ({size})";
+        var size = Size is { } s ? s.ToString() : Text.Get("Op.AllFreeSpace");
+        var text = Text.Format(key, DiskNumber, size);
 
         if (Format is not null)
         {
@@ -84,12 +79,12 @@ public sealed record CreatePartition(
 
         if (SetType is not null)
         {
-            text += $", type {SetType.Name}";
+            text += Text.Format("Op.AndType", SetType.Name);
         }
 
         if (Active)
         {
-            text += ", active";
+            text += Text.Get("Op.AndActive");
         }
 
         return text;

@@ -1,5 +1,6 @@
-using System.Windows;
 using System.Windows.Media;
+using System.Windows;
+using DiskpartPlus.App.Localization;
 using DiskpartPlus.Core.MacVolumes;
 using DiskpartPlus.Core.Models;
 using DiskpartPlus.Core.Partitions;
@@ -31,7 +32,7 @@ public sealed class PartitionViewModel(PartitionInfo partition)
 
             if (Partition.MacVolumes.Count > 0)
             {
-                lines.AddRange(Partition.MacVolumes.Select(v => v.Role == MacVolumeRole.None ? v.Name : $"{v.Name} ({v.Role})"));
+                lines.AddRange(Partition.MacVolumes.Select(v => v.Role == MacVolumeRole.None ? v.Name : $"{v.Name} ({RoleName(v.Role)})"));
             }
 
             return lines.Count == 0 ? null : string.Join("\n", lines);
@@ -50,12 +51,23 @@ public sealed class PartitionViewModel(PartitionInfo partition)
             if (Partition.Type.Family == PartitionFamily.Apple)
             {
                 var name = Partition.Type == PartitionTypes.Apfs ? "APFS" : Partition.Type.ShortName ?? Partition.Type.Name;
-                return Partition.MacVolumes.Any(v => v.Encrypted) ? name + ", encrypted" : name;
+                return Partition.MacVolumes.Any(v => v.Encrypted) ? Ui.Format("Partition.Encrypted", name) : name;
             }
 
-            return Partition.Type.Family == PartitionFamily.Linux ? "Can't read on Windows" : string.Empty;
+            return Partition.Type.Family == PartitionFamily.Linux ? Ui.Get("Partition.CantRead") : string.Empty;
         }
     }
+
+    private static string RoleName(MacVolumeRole role) => role switch
+    {
+        MacVolumeRole.User => Ui.Get("Role.User"),
+        MacVolumeRole.Data => Ui.Get("Role.Data"),
+        MacVolumeRole.Recovery => Ui.Get("Role.Recovery"),
+        MacVolumeRole.Installer => Ui.Get("Role.Installer"),
+        MacVolumeRole.VirtualMemory => "VM",
+        MacVolumeRole.Other => Ui.Get("Role.Other"),
+        _ => role.ToString(),
+    };
 
     // The names people would recognise, like "Macintosh HD". Housekeeping volumes only if that's all there is.
     private string MacNames
@@ -79,11 +91,11 @@ public sealed class PartitionViewModel(PartitionInfo partition)
         {
             var notes = new List<string>();
             if (Partition.IsBoot) notes.Add("Windows");
-            if (Partition.IsSystem) notes.Add("Boot files");
-            if (Partition.HoldsPagefile) notes.Add("Page file");
-            if (Partition.HostsApplication) notes.Add("Diskpart+ runs here");
+            if (Partition.IsSystem) notes.Add(Ui.Get("Common.BootFiles"));
+            if (Partition.HoldsPagefile) notes.Add(Ui.Get("Common.PageFile"));
+            if (Partition.HostsApplication) notes.Add(Ui.Get("Common.RunsHere"));
             if (Partition.Volume?.IsBitLockerProtected == true) notes.Add("BitLocker");
-            if (Partition.IsHidden) notes.Add("Hidden");
+            if (Partition.IsHidden) notes.Add(Ui.Get("Common.Hidden"));
             return string.Join(" · ", notes);
         }
     }
@@ -131,7 +143,9 @@ public sealed class SegmentViewModel
         };
     }
 
-    public static SegmentViewModel Free(ByteSize size, string label = "Unallocated") => new()
+    public static SegmentViewModel Free(ByteSize size, string? label = null) => FreeSegment(size, label ?? Ui.Get("Segment.Unallocated"));
+
+    private static SegmentViewModel FreeSegment(ByteSize size, string label) => new()
     {
         Label = label,
         Detail = size.ToString(),

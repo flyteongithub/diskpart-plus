@@ -64,24 +64,29 @@ jobs:
           # Write a real APFS container (from the test fixtures) into the APFS partition.
           $disk = Get-Disk | Where-Object Location -eq $vhd
           $part = Get-Partition -DiskNumber $disk.Number | Where-Object GptType -eq '{7c3457ef-0000-11aa-aa11-00306543ecac}'
-          $gz = [IO.Compression.GZipStream]::new([IO.File]::OpenRead('tests/DiskpartPlus.Core.Tests/Fixtures/apfs.raw.gz'), 'Decompress')
+          $gz = [IO.Compression.GZipStream]::new([IO.File]::OpenRead('tests/DiskpartPlus.Core.Tests/Fixtures/apfs.raw.gz'), [IO.Compression.CompressionMode]::Decompress)
           $image = [IO.MemoryStream]::new(); $gz.CopyTo($image); $gz.Close()
           $bytes = $image.ToArray()
-          $raw = [IO.FileStream]::new("\\.\PhysicalDrive$($disk.Number)", 'Open', 'ReadWrite', 'ReadWrite')
-          [void]$raw.Seek($part.Offset, 'Begin'); $raw.Write($bytes, 0, $bytes.Length); $raw.Flush(); $raw.Close()
+          $raw = [IO.FileStream]::new("\\.\PhysicalDrive$($disk.Number)", [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite)
+          [void]$raw.Seek($part.Offset, [IO.SeekOrigin]::Begin); $raw.Write($bytes, 0, $bytes.Length); $raw.Flush(); $raw.Close()
           Start-Sleep -Seconds 15
 
-          $out = Join-Path $env:RUNNER_TEMP 'ui'
-          $app = Start-Process publish/win-x64/DiskpartPlus.exe -ArgumentList '--render-to', $out -PassThru
-          if (-not $app.WaitForExit(180000)) { $app.Kill(); throw 'The app did not finish rendering in time.' }
-          "App exit code: $($app.ExitCode)"
-          if (Test-Path "$out/error.txt") { Get-Content "$out/error.txt" }
-          foreach ($f in Get-ChildItem $out -Filter *.png) {
-            "BEGIN-PNG $($f.Name)"
-            [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName), 'InsertLineBreaks')
-            "END-PNG"
+          # Once in English and once in German, to catch text that doesn't fit.
+          $failed = $false
+          foreach ($language in 'en', 'de') {
+            $out = Join-Path $env:RUNNER_TEMP "ui-$language"
+            $app = Start-Process publish/win-x64/DiskpartPlus.exe -ArgumentList '--render-to', $out, '--language', $language -PassThru
+            if (-not $app.WaitForExit(180000)) { $app.Kill(); throw 'The app did not finish rendering in time.' }
+            "App exit code ($language): $($app.ExitCode)"
+            if (Test-Path "$out/error.txt") { Get-Content "$out/error.txt" }
+            foreach ($f in Get-ChildItem $out -Filter *.png) {
+              "BEGIN-PNG $language-$($f.Name)"
+              [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName), 'InsertLineBreaks')
+              "END-PNG"
+            }
+            if ($app.ExitCode -ne 0) { $failed = $true }
           }
-          if ($app.ExitCode -ne 0) { exit 1 }
+          if ($failed) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         with:
