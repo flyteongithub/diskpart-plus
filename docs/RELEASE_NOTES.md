@@ -5,7 +5,7 @@ Diskpart+ is a modern GUI for Windows' built-in diskpart.
 - **win-x64** for almost every PC
 - **win-arm64** for ARM PCs, like Snapdragon laptops
 
-Single file, nothing to install. Run it, accept the admin prompt. It isn't code-signed yet, so if Windows shows "Windows protected your PC", click **More info** then **Run anyway**.
+Single file, nothing to install. Accept the admin prompt. Not code-signed, so on "Windows protected your PC" click **More info**, then **Run anyway**.
 
 ## What's new in 0.3.0
 
@@ -29,6 +29,6 @@ Single file, nothing to install. Run it, accept the admin prompt. It isn't code-
 
 ## Known limitations
 
-- Not code-signed yet.
-- Can wipe Mac drives and show their volume names, but can't open APFS or HFS+ or copy files off them.
-- Every diskpart operation is tested against real diskpart on Windows VMs, but not yet on lots of real hardware. Try it on a virtual disk first and report anything odd.
+- Not code-signed.
+- Can't open APFS or HFS+ or copy files off them.
+- Tested against real diskpart on Windows VMs, not much real hardware yet. Try a virtual disk first.
